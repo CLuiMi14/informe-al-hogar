@@ -167,6 +167,13 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 .rp button,.lock button{padding:9px 14px;border-radius:9px;border:1.5px solid #12285E;background:#12285E;color:#fff;font-size:.92rem;cursor:pointer}
 .rp button.sec{background:#fff;color:#12285E}
 .rp input[type=password]{padding:8px;border:1.5px solid #5A6580;border-radius:8px;width:9em}
+.mo{position:fixed;inset:0;background:rgba(15,25,50,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}
+.mo .bx{background:#fff;color:#1B2540;border-radius:14px;max-width:560px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.mo .hd{padding:14px 18px;border-bottom:1px solid var(--line)}.mo .hd h2{margin:0;font-size:1.1rem}
+.mo .bd{padding:8px 18px;overflow:auto;flex:1}.mo .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.mo label.r{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:.95rem}.mo label.r input{width:19px;height:19px;flex:none}
+.mo .gh{font-weight:700;border-bottom:1px solid var(--line);margin-top:8px}.mo .fl{color:#B3261E;font-size:.78rem;margin-left:auto}
+@media print{.mo{display:none!important}}
 @page{size:A4;margin:10mm}
 .oacol,.ihead{display:none}
 @container app (min-width:821px){
@@ -227,6 +234,10 @@ header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!impo
 </div>
 </div>
 <script src="xlsx.full.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script src="jszip.min.js"></script>
+<script src="informe-pdf.js"></script>
 <script>
 const SC=[
  ['L','Logrado','Lo realiza por sí mismo/a y lo demuestra en distintas ocasiones.'],
@@ -652,6 +663,22 @@ function auto(a){lv(a.lvl);const f=new Set(),p=new Set();IND.forEach((_,si)=>{co
   if(m>=2.5&&NF[si]!==null)f.add(NF[si]);if(m<=1.6&&NA[si]!==null)p.add(NA[si])});return {f,a:p}}
 const eff=(a,g,i,au)=>a.syn[g][i]!==undefined?a.syn[g][i]:(au[g]?au[g].has(i):false);
 function dlXlsx(aoa,name){try{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:34},{wch:16},{wch:8}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Alumnos');XLSX.writeFile(wb,name);toast('Archivo descargado: '+name+'. Revisa tu carpeta de descargas.')}catch(e){toast('No pude generar el Excel.')}}
+
+function openMasivo(){
+  const sel=new Set(st.list.map(a=>a.id));const o=document.createElement('div');o.className='mo';document.body.appendChild(o);let busy=false;
+  const falta=a=>{lv(a.lvl);return TOTf()-doneAll(a)};
+  function draw(){const lv2=['NT1','NT2'].filter(l=>st.list.some(a=>a.lvl===l));
+    o.innerHTML=`<div class="bx" role="dialog" aria-label="Generación masiva"><div class="hd"><h2>Generación masiva de informes</h2><div style="color:#5A6580;font-size:.88rem">Se genera un PDF por alumno. Con más de uno, se descargan juntos en un archivo .zip.</div></div><div class="bd">`+
+    (st.list.length?lv2.map(l=>{const g=st.list.filter(a=>a.lvl===l),n=g.filter(a=>sel.has(a.id)).length;
+      return `<div class="gh"><label class="r"><input type="checkbox" data-lvl="${l}" ${n===g.length?'checked':''}> Todo ${l} (${n} de ${g.length})</label></div>`+g.map(a=>`<label class="r" style="padding-left:26px"><input type="checkbox" data-id="${a.id}" ${sel.has(a.id)?'checked':''}> ${esc(a.name)}${falta(a)?`<span class="fl">faltan ${falta(a)} indicadores</span>`:''}</label>`).join('')}).join(''):'<p>No hay alumnos.</p>')+
+    `</div><div class="ft"><span id="mc">${sel.size} de ${st.list.length} elegidos${st.detail?' · con detalle de indicadores':' · sin detalle'}</span><span style="display:flex;gap:8px"><button class="b2" id="mx" ${busy?'disabled':''}>Cerrar</button><button class="btn" id="mg" ${busy||!sel.size?'disabled':''}>${busy?'Generando…':'Descargar'}</button></span></div></div>`;
+    o.querySelectorAll('[data-id]').forEach(c=>c.onchange=()=>{c.checked?sel.add(+c.dataset.id):sel.delete(+c.dataset.id);draw()});
+    o.querySelectorAll('[data-lvl]').forEach(c=>c.onchange=()=>{st.list.filter(a=>a.lvl===c.dataset.lvl).forEach(a=>c.checked?sel.add(a.id):sel.delete(a.id));draw()});
+    o.querySelector('#mx').onclick=()=>o.remove();
+    o.querySelector('#mg').onclick=async()=>{busy=true;draw();const L=st.list.filter(a=>sel.has(a.id));
+      try{await descargarInformes(L,st.detail,(i,n)=>{const m=o.querySelector('#mc');if(m)m.textContent='Generando '+Math.min(i+1,n)+' de '+n+'…'});o.remove();toast(L.length+(L.length===1?' PDF generado.':' PDF generados en un .zip. Revisa tu carpeta de descargas.'))}
+      catch(e){busy=false;draw();toast('No pude generar los PDF: '+e.message)}}}
+  draw()}
 function toast(t){st.toast=t;const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
 
 function fillSel(){const s=$('#stu');s.innerHTML=st.list.map(a=>`<option value="${a.id}" ${a.id===st.cur?'selected':''}>${esc(a.name)} (${a.lvl})</option>`).join('')||'<option>Sin alumnos</option>';
@@ -788,7 +815,7 @@ function vInf(){
    <h2>Mensaje de cierre</h2><p>Ha sido una alegría acompañar su crecimiento y aprendizaje durante este año. Valoramos sus avances, descubrimientos y experiencias, reconociendo que cada niño y niña construye sus aprendizajes a su propio ritmo. Agradecemos a la familia la confianza y colaboración.</p>
    <div class="sg"><div>Firma educadora</div><div>Firma apoderado/a</div></div>
    <p style="font-size:.72rem;color:#5A6580;margin-top:26px">Instrumento pedagógico, formativo e informativo. No constituye una calificación ni un diagnóstico.</p></div>`;
-  return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px"><div><b>Vista previa del informe de ${esc(a.name)}</b><div style="color:var(--muted);font-size:.9rem">Se arma sola con lo evaluado. Páginas: 1 resumen general, 2 ${st.detail?'indicadores':'resumen por núcleo'}, 3 cierre.</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.9rem"><input type="checkbox" id="dt" ${st.detail?'checked':''}> Incluir el detalle de cada indicador</label></div><button class="btn" id="pdf">Descargar PDF</button></div>
+  return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px"><div><b>Vista previa del informe de ${esc(a.name)}</b><div style="color:var(--muted);font-size:.9rem">Se arma sola con lo evaluado. Páginas: 1 resumen general, 2 ${st.detail?'indicadores':'resumen por núcleo'}, 3 cierre.</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.9rem"><input type="checkbox" id="dt" ${st.detail?'checked':''}> Incluir el detalle de cada indicador</label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pdf">Descargar PDF</button><button class="b2" id="masivo">Generación masiva</button><button class="b2" id="imp">Imprimir</button></div></div>
   <div class="pgbrk">Página 1</div>${p1}<div class="pgbrk">Página 2</div>${p2}<div class="pgbrk">Página 3</div>${p3}`}
 function vChg(){return `<div class="card chg"><div class="scr-h"><h2>Cambios respecto del informe original</h2></div>
  <ul><li>8 indicadores con 3 o 4 verbos pasan a 26 (un verbo cada uno): Identidad, Convivencia, Lenguaje verbal, Artísticos y Matemático.</li><li>3 indicadores nuevos y optativos: pedir ayuda, normas de seguridad con implementos, interés por los cuentos.</li><li>NT2 pasa de 82 a 103 indicadores.</li><li>Mantenedores: subpestañas Alumnos e Indicadores. En Indicadores se editan, agregan, ordenan y borran por nivel (NT1 y NT2).</li><li>NT1 cargado con los 248 ejemplos de situaciones observables NT1 del Programa Pedagógico del Mineduc (2019), de sus 85 OA, tal como aparecen. Cada uno indica su OA. Algunos tienen más de un verbo y se pueden dividir en Mantenedores.</li><li>El informe final muestra por defecto solo el resumen por núcleo (NT1 y NT2). El detalle de indicadores es opcional.</li><li>Informe: el detalle de indicadores viene marcado por defecto (se desmarca si no se quiere). Líneas verticales separan los niveles L, ML, EP, NO y NT, y la marca lleva ✕ para leerse en blanco y negro.</li><li>Importación de alumnos desde Excel (A: nombre completo, B: RUT, C: nivel). El RUT se valida con su dígito verificador y no se repite.</li><li>Cobertura de OA: cada indicador lleva sus OA (NT1 y NT2). Los 85 OA de la Evaluación a la cobertura curricular 2026 quedan incluidos en ambos niveles; el mantenedor avisa si un OA queda sin indicador.</li><li>Nuevo en este prototipo: mantenedor de alumnos, lista desplegable, informe final automático y síntesis sugerida.</li></ul></div>`}
@@ -835,7 +862,9 @@ function bind(m){
   const nx=$('#next');if(nx)nx.onclick=()=>{st.scr++;render();window.scrollTo({top:0})};
   const gi=$('#goinf');if(gi)gi.onclick=()=>{st.view='inf';render();window.scrollTo({top:0})};
   const dt=$('#dt');if(dt)dt.onchange=()=>{st.detail=dt.checked;render()};
-  const pdf=$('#pdf');if(pdf)pdf.onclick=()=>{const t=document.title;document.title='Informe '+a.lvl+' - '+a.name;toast('En la ventana que se abre, elige "Guardar como PDF" como destino.');setTimeout(()=>{window.print();setTimeout(()=>document.title=t,1500)},400)};
+  const pdf=$('#pdf');if(pdf)pdf.onclick=async()=>{pdf.disabled=true;try{await descargarInformes([a],st.detail);toast('PDF generado: revisa tu carpeta de descargas.')}catch(e){toast('No pude generar el PDF: '+e.message)}pdf.disabled=false};
+  const imp=$('#imp');if(imp)imp.onclick=()=>{const t=document.title;document.title='Informe '+a.lvl+' - '+a.name;setTimeout(()=>{window.print();setTimeout(()=>document.title=t,1500)},200)};
+  const mas=$('#masivo');if(mas)mas.onclick=openMasivo;
 }
 [['alu','#v-alu'],['eval','#v-eval'],['inf','#v-inf'],['chg','#v-chg'],['resp','#v-resp']].forEach(([k,i])=>$(i).onclick=()=>{st.view=k;if(k==='eval')st.scr=Math.min(st.scr,8);render();window.scrollTo({top:0})});
 function setVm(m){const a=$('#app');a.className='app'+(m==='pc'?' pc':m==='cel'?' cel':'');document.body.classList.toggle('pcv',m==='pc');
