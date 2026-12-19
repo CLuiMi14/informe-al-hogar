@@ -141,7 +141,10 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 .sheet .amb{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#5A6580;margin-top:16px}
 .dt{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 10px;border:1px solid #DDE3EE;border-radius:8px;padding:10px;font-size:.88rem}
 .dt b{color:#1F4E8C}
-.rt{width:100%;border-collapse:collapse;font-size:.82rem}
+.rt{width:100%;border-collapse:collapse;font-size:.82rem;table-layout:fixed;border:1.5px solid #5A6580}
+.rt th:not(:first-child),.rt td:not(:first-child){width:40px}
+.rt th{border-top:1.5px solid #5A6580}.rt th:last-child,.rt td:last-child{border-right:1.5px solid #5A6580}
+.rt thead{display:table-header-group}
 .rt th+th,.rt td+td{border-left:1.5px solid #5A6580}.rt th:first-child,.rt td:first-child{border-right:1.5px solid #5A6580}
 .rt th{border-bottom:1.5px solid #5A6580;background:#E4EDF9;padding:4px;text-align:center;font-size:.72rem}.rt th:first-child{text-align:left}
 .rt td{border-bottom:1.5px solid #5A6580;padding:5px 4px;text-align:center}.rt td:first-child{text-align:left}
@@ -164,7 +167,7 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 .rp button,.lock button{padding:9px 14px;border-radius:9px;border:1.5px solid #12285E;background:#12285E;color:#fff;font-size:.92rem;cursor:pointer}
 .rp button.sec{background:#fff;color:#12285E}
 .rp input[type=password]{padding:8px;border:1.5px solid #5A6580;border-radius:8px;width:9em}
-@page{size:A4;margin:14mm}
+@page{size:A4;margin:10mm}
 .oacol,.ihead{display:none}
 @container app (min-width:821px){
 .wrap{max-width:none;grid-template-columns:230px minmax(0,1fr);padding:18px 24px 60px}
@@ -183,6 +186,8 @@ header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!impo
 .sheet{box-shadow:none!important;border-radius:0!important;max-width:none!important;margin:0!important;padding:0!important;page-break-after:always;break-after:page}
 .sheet:last-of-type{page-break-after:auto;break-after:auto}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rt tbody tr:last-child td{border-bottom:1.5px solid #5A6580}
+.sheet .amb,.sheet h2{break-after:avoid;page-break-after:avoid}
 .app,.wrap,main,#main{background:#fff!important}
 .sheet{font-size:.7rem!important;line-height:1.35}
 .sheet .nl span:last-child{white-space:nowrap}
