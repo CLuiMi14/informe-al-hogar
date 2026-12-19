@@ -164,6 +164,23 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 .rp button,.lock button{padding:9px 14px;border-radius:9px;border:1.5px solid #12285E;background:#12285E;color:#fff;font-size:.92rem;cursor:pointer}
 .rp button.sec{background:#fff;color:#12285E}
 .rp input[type=password]{padding:8px;border:1.5px solid #5A6580;border-radius:8px;width:9em}
+@page{size:A4;margin:14mm}
+@media print{
+html,body{background:#fff!important}
+header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!important}
+.app,.app.pc,.app.cel{min-width:0!important;width:auto!important;max-width:none!important;border:0!important;box-shadow:none!important}
+.wrap{display:block!important;max-width:none!important;padding:0!important;margin:0!important}
+.sheet{box-shadow:none!important;border-radius:0!important;max-width:none!important;margin:0!important;padding:0!important;page-break-after:always;break-after:page}
+.sheet:last-of-type{page-break-after:auto;break-after:auto}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.app,.wrap,main,#main{background:#fff!important}
+.sheet{font-size:.7rem!important;line-height:1.35}
+.sheet .nl span:last-child{white-space:nowrap}
+.sheet h1{font-size:1.25rem}.sheet h2{font-size:.9rem!important;margin:8px 0 4px!important;padding:4px 10px!important}
+.sheet .nl{margin:2px 0;grid-template-columns:140px 1fr 95px!important;align-items:center;gap:8px}
+.sheet p{margin:4px 0}
+.rt tr,.obsbox,.nl{break-inside:avoid}
+}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1B2540;color:#fff;padding:10px 16px;border-radius:10px;z-index:9;max-width:90vw}
 .oal{display:flex;flex-direction:column;font-size:.7rem;color:var(--muted);width:78px}.oain{width:100%;font:inherit;font-size:.85rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
 .oaw{color:#B3261E;font-size:.85rem;margin:4px 0}.oaok{color:var(--L);font-weight:700}
@@ -798,7 +815,7 @@ function bind(m){
   const nx=$('#next');if(nx)nx.onclick=()=>{st.scr++;render();window.scrollTo({top:0})};
   const gi=$('#goinf');if(gi)gi.onclick=()=>{st.view='inf';render();window.scrollTo({top:0})};
   const dt=$('#dt');if(dt)dt.onchange=()=>{st.detail=dt.checked;render()};
-  const pdf=$('#pdf');if(pdf)pdf.onclick=()=>toast('En este prototipo no se descarga. En la app real, este botón guarda el informe como PDF de 3 páginas.');
+  const pdf=$('#pdf');if(pdf)pdf.onclick=()=>{const t=document.title;document.title='Informe '+a.lvl+' - '+a.name;toast('En la ventana que se abre, elige "Guardar como PDF" como destino.');setTimeout(()=>{window.print();setTimeout(()=>document.title=t,1500)},400)};
 }
 [['alu','#v-alu'],['eval','#v-eval'],['inf','#v-inf'],['chg','#v-chg'],['resp','#v-resp']].forEach(([k,i])=>$(i).onclick=()=>{st.view=k;if(k==='eval')st.scr=Math.min(st.scr,8);render();window.scrollTo({top:0})});
 function setVm(m){const a=$('#app');a.className='app'+(m==='pc'?' pc':m==='cel'?' cel':'');document.body.classList.toggle('pcv',m==='pc');
