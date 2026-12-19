@@ -155,6 +155,15 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 .sheet .sg{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px;text-align:center;font-size:.82rem;color:#5A6580}
 .sheet .sg div{border-top:1px solid #1B2540;padding-top:4px}
 .pgbrk{max-width:794px;margin:0 auto 6px;text-align:center;font-size:.75rem;color:var(--muted)}
+.bk{display:none;max-width:1180px;margin:10px auto 0;padding:9px 14px;border-radius:10px;font-size:.88rem;cursor:pointer;border:1.5px solid #5A6580;background:#EEF1F7;color:#1B2540}
+.bk.on{display:block}.bk.warn{background:#FDE3E0;border-color:#B3261E;color:#7A1510;font-weight:600}
+.lock{position:fixed;inset:0;background:#12285E;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock .box{background:#fff;border-radius:14px;padding:22px;max-width:320px;width:100%;text-align:center}
+.lock input{font-size:1.4rem;letter-spacing:.4em;text-align:center;width:100%;padding:8px;margin:12px 0;border:1.5px solid #5A6580;border-radius:8px}
+.rp .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.rp button,.lock button{padding:9px 14px;border-radius:9px;border:1.5px solid #12285E;background:#12285E;color:#fff;font-size:.92rem;cursor:pointer}
+.rp button.sec{background:#fff;color:#12285E}
+.rp input[type=password]{padding:8px;border:1.5px solid #5A6580;border-radius:8px;width:9em}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1B2540;color:#fff;padding:10px 16px;border-radius:10px;z-index:9;max-width:90vw}
 .oal{display:flex;flex-direction:column;font-size:.7rem;color:var(--muted);width:78px}.oain{width:100%;font:inherit;font-size:.85rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
 .oaw{color:#B3261E;font-size:.85rem;margin:4px 0}.oaok{color:var(--L);font-weight:700}
@@ -168,7 +177,7 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 <body>
 <div class="app" id="app">
 <header class="top">
-  <h1>Informes pedagógicos · prototipo</h1>
+  <h1>Informe al hogar</h1>
   <div class="seg" role="group" aria-label="Vista de pantalla"><button id="vm-auto" aria-pressed="true">Auto</button><button id="vm-pc" aria-pressed="false">Computador</button><button id="vm-cel" aria-pressed="false">Celular</button></div>
   <label class="stu">Alumno/a <select id="stu" aria-label="Alumno/a"></select></label>
   <div class="seg" role="group" aria-label="Vista">
@@ -176,14 +185,16 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
     <button id="v-eval" aria-pressed="false">Evaluar</button>
     <button id="v-inf" aria-pressed="false">Informe final</button>
     <button id="v-chg" aria-pressed="false">Cambios</button>
+    <button id="v-resp" aria-pressed="false">Respaldo</button>
   </div>
 </header>
+<div id="bk" class="bk" role="status"></div>
 <div class="wrap">
   <nav aria-label="Pantallas"><ol id="nav"></ol></nav>
   <main id="main"></main>
 </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="xlsx.full.min.js"></script>
 <script>
 const SC=[
  ['L','Logrado','Lo realiza por sí mismo/a y lo demuestra en distintas ocasiones.'],
@@ -599,7 +610,7 @@ D.obsG='Tomás se integra con facilidad a los juegos grupales. Se sugiere reforz
 const E=mk('Renata Ejemplo','NT1',3,[0.2,0.15,0.3]);
 D.rut=mkRut(44444444);E.rut=mkRut(55555555);
 let st={detail:true,xres:null,view:'alu',sub:'alu',mlv:'NT1',delI:null,cur:A.id,scr:0,tags:true,list:[A,B,C,D,E],toast:'',del:null};
-const S0=()=>st.list.find(x=>x.id===st.cur)||st.list[0];
+const S0=()=>st.list.find(x=>x.id===st.cur)||st.list[0]||{id:0,name:'',rut:'',lvl:'NT2',sel:{},obs:{},syn:{f:{},a:{},r:{}},obsG:''};
 const done=(a,si)=>{lv(a.lvl);return IND[si].ind.filter(x=>a.sel[x.id]).length};
 const doneAll=a=>{lv(a.lvl);return IND.reduce((n,s)=>n+s.ind.filter(x=>a.sel[x.id]).length,0)};
 const pct=a=>{lv(a.lvl);const t=TOTf();return t?Math.round(doneAll(a)/t*100):0};
@@ -747,11 +758,12 @@ function vChg(){return `<div class="card chg"><div class="scr-h"><h2>Cambios res
  <ul><li>8 indicadores con 3 o 4 verbos pasan a 26 (un verbo cada uno): Identidad, Convivencia, Lenguaje verbal, Artísticos y Matemático.</li><li>3 indicadores nuevos y optativos: pedir ayuda, normas de seguridad con implementos, interés por los cuentos.</li><li>NT2 pasa de 82 a 103 indicadores.</li><li>Mantenedores: subpestañas Alumnos e Indicadores. En Indicadores se editan, agregan, ordenan y borran por nivel (NT1 y NT2).</li><li>NT1 cargado con los 248 ejemplos de situaciones observables NT1 del Programa Pedagógico del Mineduc (2019), de sus 85 OA, tal como aparecen. Cada uno indica su OA. Algunos tienen más de un verbo y se pueden dividir en Mantenedores.</li><li>El informe final muestra por defecto solo el resumen por núcleo (NT1 y NT2). El detalle de indicadores es opcional.</li><li>Informe: el detalle de indicadores viene marcado por defecto (se desmarca si no se quiere). Líneas verticales separan los niveles L, ML, EP, NO y NT, y la marca lleva ✕ para leerse en blanco y negro.</li><li>Importación de alumnos desde Excel (A: nombre completo, B: RUT, C: nivel). El RUT se valida con su dígito verificador y no se repite.</li><li>Cobertura de OA: cada indicador lleva sus OA (NT1 y NT2). Los 85 OA de la Evaluación a la cobertura curricular 2026 quedan incluidos en ambos niveles; el mantenedor avisa si un OA queda sin indicador.</li><li>Nuevo en este prototipo: mantenedor de alumnos, lista desplegable, informe final automático y síntesis sugerida.</li></ul></div>`}
 
 function render(){
+  if(!st.list.length&&(st.view==='eval'||st.view==='inf')){st.view='alu';st.sub='alu';toast('Primero agrega un alumno o alumna en Mantenedores.')}
   fillSel();
-  [['alu','#v-alu'],['eval','#v-eval'],['inf','#v-inf'],['chg','#v-chg']].forEach(([k,i])=>$(i).setAttribute('aria-pressed',st.view===k));
+  [['alu','#v-alu'],['eval','#v-eval'],['inf','#v-inf'],['chg','#v-chg'],['resp','#v-resp']].forEach(([k,i])=>$(i).setAttribute('aria-pressed',st.view===k));
   navHTML();const m=$('#main');m.classList.toggle('hide-tags',!st.tags);
-  m.innerHTML={alu:vMant,eval:vEval,inf:vInf,chg:vChg}[st.view]();
-  bind(m)}
+  m.innerHTML=({alu:vMant,eval:vEval,inf:vInf,chg:vChg,resp:vResp}[st.view]||vMant)();
+  bind(m);bindResp();if(typeof bkBanner==='function')bkBanner();if(typeof persist==='function')persist()}
 function bind(m){
   const a=S0();
   m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,act=b.dataset.a;
@@ -788,11 +800,66 @@ function bind(m){
   const dt=$('#dt');if(dt)dt.onchange=()=>{st.detail=dt.checked;render()};
   const pdf=$('#pdf');if(pdf)pdf.onclick=()=>toast('En este prototipo no se descarga. En la app real, este botón guarda el informe como PDF de 3 páginas.');
 }
-[['alu','#v-alu'],['eval','#v-eval'],['inf','#v-inf'],['chg','#v-chg']].forEach(([k,i])=>$(i).onclick=()=>{st.view=k;if(k==='eval')st.scr=Math.min(st.scr,8);render();window.scrollTo({top:0})});
+[['alu','#v-alu'],['eval','#v-eval'],['inf','#v-inf'],['chg','#v-chg'],['resp','#v-resp']].forEach(([k,i])=>$(i).onclick=()=>{st.view=k;if(k==='eval')st.scr=Math.min(st.scr,8);render();window.scrollTo({top:0})});
 function setVm(m){const a=$('#app');a.className='app'+(m==='pc'?' pc':m==='cel'?' cel':'');document.body.classList.toggle('pcv',m==='pc');
   [['auto','#vm-auto'],['pc','#vm-pc'],['cel','#vm-cel']].forEach(([k,i])=>$(i).setAttribute('aria-pressed',k===m))}
 [['auto','#vm-auto'],['pc','#vm-pc'],['cel','#vm-cel']].forEach(([k,i])=>$(i).onclick=()=>setVm(k));
-render();
+/* ===== Guardado local, respaldo y PIN ===== */
+const SK='informe_hogar_v1',PK='informe_hogar_pin',BK='informe_hogar_lastbk';
+function snap(){return {v:1,uid,iid,list:st.list,cur:st.cur,LV:{NT1:LV.NT1,NT2:LV.NT2}}}
+function applySnap(d){if(!d||d.v!==1||!Array.isArray(d.list)||!d.LV||!d.LV.NT1||!d.LV.NT2)return false;
+  LV.NT1=d.LV.NT1;LV.NT2=d.LV.NT2;iid=d.iid||iid;uid=d.uid||uid;st.list=d.list;st.cur=d.cur;
+  if(!st.list.some(x=>x.id===st.cur))st.cur=st.list[0]?st.list[0].id:0;lv('NT2');return true}
+let lastSaved='';
+function persist(){try{const j=JSON.stringify(snap());if(j!==lastSaved){localStorage.setItem(SK,j);lastSaved=j}}catch(e){}}
+try{const raw=localStorage.getItem(SK);if(raw){applySnap(JSON.parse(raw));lastSaved=raw}}catch(e){}
+setInterval(persist,2000);addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+function dias(){const t=+localStorage.getItem(BK);return t?Math.floor((Date.now()-t)/864e5):null}
+function bkBanner(){const b=$('#bk'),d=dias();let t,w=false;
+  if(d===null){t='Aún no has hecho un respaldo. Toca aquí para hacerlo.';w=true}
+  else if(d>=7){t='Han pasado '+d+' días desde el último respaldo. Toca aquí para hacerlo.';w=true}
+  else{t='Último respaldo: '+(d===0?'hoy':'hace '+d+(d===1?' día':' días'))+'.'}
+  b.textContent=t;b.className='bk on'+(w?' warn':'');b.onclick=()=>{st.view='resp';render();window.scrollTo({top:0})}}
+function doBackup(){const j=JSON.stringify(snap());const f=new Date();const p=n=>String(n).padStart(2,'0');
+  const name='respaldo-informe-al-hogar-'+f.getFullYear()+p(f.getMonth()+1)+p(f.getDate())+'.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);localStorage.setItem(BK,String(Date.now()));bkBanner();toast('Respaldo guardado: '+name+'. Revisa tu carpeta de descargas.')}
+async function hashPin(p){const salt='ih1';if(!(window.crypto&&crypto.subtle))return 'x'+btoa(salt+p);
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+let restoreArm=false;
+function vResp(){const d=dias(),hasPin=!!localStorage.getItem(PK);
+  return `<div class="card rp"><div class="scr-h"><h2>Respaldo y seguridad</h2></div>
+  <p>Los datos se guardan solo en este dispositivo. Si borras los datos del navegador o desinstalas la app, se pierden. Para pasar tu trabajo de un dispositivo a otro, haz un respaldo y restáuralo en el otro.</p>
+  <p><b>Último respaldo:</b> ${d===null?'nunca':d===0?'hoy':'hace '+d+' días'}</p>
+  <div class="row"><button id="bk-do">Hacer respaldo (descargar archivo)</button></div>
+  <div class="row"><label>Restaurar desde archivo: <input type="file" id="bk-file" accept=".json,application/json"></label></div>
+  <p>Restaurar <b>reemplaza</b> todos los datos de este dispositivo por los del archivo. Antes se guarda una copia automática de lo actual.</p>
+  <div class="row"><button class="sec" id="bk-undo">Deshacer última restauración</button></div>
+  <hr><h3>PIN de acceso (opcional)</h3>
+  <p>${hasPin?'Hay un PIN activo. Se pide al abrir la app. El PIN es de este dispositivo y no va en el respaldo. Los datos guardados no están cifrados: el PIN solo bloquea la pantalla.':'Sin PIN. Puedes poner uno de 4 a 6 números. No se puede recuperar si lo olvidas, solo borrando los datos del dispositivo.'}</p>
+  <div class="row"><input type="password" id="pin1" inputmode="numeric" maxlength="6" placeholder="Nuevo PIN" autocomplete="off"><button id="pin-set">${hasPin?'Cambiar PIN':'Activar PIN'}</button>${hasPin?'<button class="sec" id="pin-off">Quitar PIN</button>':''}</div>
+  </div>`}
+function bindResp(){const g=i=>document.getElementById(i);if(!g('bk-do'))return;
+  g('bk-do').onclick=doBackup;
+  g('bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('El archivo no es un respaldo válido.');return}
+    if(!d||d.v!==1||!Array.isArray(d.list)||!d.LV){toast('El archivo no es un respaldo de Informe al hogar.');return}
+    if(!restoreArm){restoreArm=true;e.target.value='';toast('Esto reemplaza los datos actuales ('+st.list.length+' alumnos) por los del archivo ('+d.list.length+'). Vuelve a elegir el archivo para confirmar.');return}
+    restoreArm=false;try{localStorage.setItem(SK+'_prev',JSON.stringify(snap()))}catch(x){}
+    if(applySnap(d)){persist();render();toast('Respaldo restaurado: '+st.list.length+' alumnos.')}else toast('El archivo no se pudo leer.')};
+  g('bk-undo').onclick=()=>{const p=localStorage.getItem(SK+'_prev');if(!p){toast('No hay nada que deshacer.');return}
+    applySnap(JSON.parse(p));persist();render();toast('Se volvió a los datos anteriores.')};
+  g('pin-set').onclick=async()=>{const v=g('pin1').value;if(!/^\d{4,6}$/.test(v)){toast('El PIN debe tener de 4 a 6 números.');return}
+    localStorage.setItem(PK,await hashPin(v));render();toast('PIN guardado.')};
+  const off=g('pin-off');if(off)off.onclick=()=>{localStorage.removeItem(PK);render();toast('PIN quitado.')}}
+function lockScreen(){const h=localStorage.getItem(PK);if(!h)return;
+  const d=document.createElement('div');d.className='lock';d.innerHTML='<div class="box"><h2>Informe al hogar</h2><p>Escribe tu PIN</p><input id="lp" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button id="lb">Entrar</button><p id="lm" style="color:#B3261E;min-height:1.2em"></p><p><a href="#" id="lf" style="font-size:.8rem">Olvidé mi PIN</a></p></div>';
+  document.body.appendChild(d);const lp=d.querySelector('#lp');lp.focus();let arm=false;
+  const go=async()=>{if(await hashPin(lp.value)===h)d.remove();else{d.querySelector('#lm').textContent='PIN incorrecto';lp.value=''}};
+  d.querySelector('#lb').onclick=go;lp.onkeydown=e=>{if(e.key==='Enter')go()};
+  d.querySelector('#lf').onclick=e=>{e.preventDefault();if(!arm){arm=true;d.querySelector('#lm').textContent='Esto BORRA todos los datos de este dispositivo. Toca de nuevo para confirmar.';return}
+    localStorage.removeItem(SK);localStorage.removeItem(SK+'_prev');localStorage.removeItem(PK);lastSaved='x';location.reload()}}
+
+render();lockScreen();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
