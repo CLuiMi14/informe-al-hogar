@@ -165,6 +165,16 @@ table.al th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:
 .rp button.sec{background:#fff;color:#12285E}
 .rp input[type=password]{padding:8px;border:1.5px solid #5A6580;border-radius:8px;width:9em}
 @page{size:A4;margin:14mm}
+.oacol,.ihead{display:none}
+@container app (min-width:821px){
+.wrap{max-width:none;grid-template-columns:230px minmax(0,1fr);padding:18px 24px 60px}
+.bk{max-width:none;margin:10px 24px 0}
+.ind,.ihead{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:10px 20px;align-items:center}
+.ihead{padding:6px 0;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:2px solid var(--line)}
+.oacol{display:block;font-size:.82rem;color:var(--muted);text-align:center}
+.ind .ref{display:none}
+.ind{padding:8px 0}
+}
 @media print{
 html,body{background:#fff!important}
 header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!important}
@@ -719,11 +729,11 @@ function vEval(){
   const s=IND[si];let n=0;
   const rows=s.ind.map((x,ii)=>{n++;const k=x.id;
     const tag=x.k==='new'?'<span class="tag new">Nuevo</span>':x.k==='split'?'<span class="tag split">Dividido</span>':'';
-    return `<div class="ind"><div class="t"><span class="n">${si+1}.${n}</span><p>${esc(x.t)}${tag}${x.r?`<span class="ref">${esc(x.r)}</span>`:''}</p></div>${scaleRow(k,a.sel[k])}</div>`}).join('');
+    return `<div class="ind"><div class="t"><span class="n">${si+1}.${n}</span><p>${esc(x.t)}${tag}${x.r?`<span class="ref">${esc(x.r)}</span>`:''}</p></div><div class="oacol">${x.r?esc(x.r):'—'}</div>${scaleRow(k,a.sel[k])}</div>`}).join('');
   const nx=si<7?`<button class="btn" id="next">Siguiente núcleo →</button>`:`<button class="btn" id="next">Ir a síntesis →</button>`;
   return `<div class="card"><div class="scr-h"><div><div class="amb-tag">${esc(s.amb)} · ${esc(a.name)}</div><h2>${si+1}. ${esc(s.name)}</h2></div><span class="cnt" id="cn">${done(a,si)} de ${s.ind.length} marcados</span></div>
   <div class="bar"><i id="pb" style="width:${pw(a,si)}%"></i></div>
-  <div class="legend">${SC.map(([c,n])=>`<span><i class="dot d-${c}">${c}</i>${n}</span>`).join('')}</div>${rows||'<p style="color:var(--muted)">Este núcleo no tiene indicadores. Agrégalos en Mantenedores.</p>'}
+  <div class="legend">${SC.map(([c,n])=>`<span><i class="dot d-${c}">${c}</i>${n}</span>`).join('')}</div><div class="ihead"><span>Indicador</span><span>OA</span><span>Resultado</span></div>${rows||'<p style="color:var(--muted)">Este núcleo no tiene indicadores. Agrégalos en Mantenedores.</p>'}
   <label class="f" for="ob">Observación breve</label><textarea id="ob" placeholder="Evidencias, avances o apoyos de este núcleo">${esc(a.obs[si]||'')}</textarea></div>
   <div class="pager"><button class="btn ghost" id="prev" ${si===0?'disabled':''}>← Anterior</button>${nx}</div>`}
 function vSin(a){
