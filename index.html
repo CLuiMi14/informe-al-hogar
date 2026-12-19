@@ -651,6 +651,7 @@ function avg(a,si){const c=sc(a,si);const n=c.L+c.ML+c.EP;return n?(c.L*3+c.ML*2
 function auto(a){lv(a.lvl);const f=new Set(),p=new Set();IND.forEach((_,si)=>{const m=avg(a,si);if(m===null||done(a,si)<IND[si].ind.length*0.6)return;
   if(m>=2.5&&NF[si]!==null)f.add(NF[si]);if(m<=1.6&&NA[si]!==null)p.add(NA[si])});return {f,a:p}}
 const eff=(a,g,i,au)=>a.syn[g][i]!==undefined?a.syn[g][i]:(au[g]?au[g].has(i):false);
+function dlXlsx(aoa,name){try{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:34},{wch:16},{wch:8}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Alumnos');XLSX.writeFile(wb,name);toast('Archivo descargado: '+name+'. Revisa tu carpeta de descargas.')}catch(e){toast('No pude generar el Excel.')}}
 function toast(t){st.toast=t;const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
 
 function fillSel(){const s=$('#stu');s.innerHTML=st.list.map(a=>`<option value="${a.id}" ${a.id===st.cur?'selected':''}>${esc(a.name)} (${a.lvl})</option>`).join('')||'<option>Sin alumnos</option>';
@@ -674,8 +675,9 @@ function xresHTML(){const r=st.xres;if(!r)return '';
   return `<div class="note" style="margin-top:12px" role="status"><b>${r.ok} alumno${r.ok===1?'':'s'} importado${r.ok===1?'':'s'}.</b>${li('RUT repetido, omitidos:',r.dup)}${li('RUT inválido o vacío, omitidos:',r.badRut)}${li('Con nivel inválido (use NT1 o NT2), omitidos:',r.bad)}${r.empty?`<div style="margin-top:4px">${r.empty} fila${r.empty===1?'':'s'} sin nombre, omitida${r.empty===1?'':'s'}.</div>`:''}${r.err?`<div style="margin-top:4px;color:#B3261E">${esc(r.err)}</div>`:''}</div>`}
 function dvRut(n){let s=0,m=2;String(n).split('').reverse().forEach(c=>{s+=+c*m;m=m===7?2:m+1});const r=11-s%11;return r===11?'0':r===10?'K':String(r)}
 function fmtBody(b){return String(b).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
-function rutHint(v){const s=String(v==null?'':v).replace(/[.\s]/g,'').toUpperCase();const m=s.match(/^(\d{1,9})-?([0-9K])$/);return m?(+m[1]>=100000000?'formato no válido':'debería terminar en '+dvRut(m[1])):'formato no válido'}
-function cleanRut(v){const s=String(v==null?'':v).replace(/[.\s]/g,'').toUpperCase();const m=s.match(/^(\d{1,9})-?([0-9K])$/);if(!m)return null;return (+m[1]>=100000000||dvRut(m[1])===m[2])?fmtBody(m[1])+'-'+m[2]:null}
+let DVON=localStorage.getItem('informe_hogar_dv')!=='0';
+function rutHint(v){const s=String(v==null?'':v).replace(/[.\s]/g,'').toUpperCase();const m=s.match(/^(\d{1,9})-?([0-9K])$/);return m?(DVON?'debería terminar en '+dvRut(m[1]):'formato no válido'):'formato no válido'}
+function cleanRut(v){const s=String(v==null?'':v).replace(/[.\s]/g,'').toUpperCase();const m=s.match(/^(\d{1,9})-?([0-9K])$/);if(!m)return null;return (!DVON||dvRut(m[1])===m[2])?fmtBody(m[1])+'-'+m[2]:null}
 function mkRut(n){return fmtBody(n)+"-"+dvRut(n)}
 function normLvl(v){const s=String(v==null?'':v).toUpperCase().replace(/[^A-Z0-9]/g,'');return s==='NT1'||s==='1'?'NT1':(s==='NT2'||s==='2'?'NT2':null)}
 async function importXl(f){
@@ -702,10 +704,12 @@ function vAluList(){
   return `<div class="scr-h" style="margin-top:6px"><h2>Alumnos</h2><span class="cnt">${st.list.length} alumnos · ${comp} informe${comp===1?'':'s'} completo${comp===1?'':'s'}</span></div>
   <p style="margin-top:0;color:var(--muted)">Agrega al curso una vez. Luego elige al alumno en la lista de arriba y evalúa sus indicadores. Los 3 alumnos son de ejemplo.</p>
   <div style="overflow-x:auto"><table class="al"><thead><tr><th>Alumno/a</th><th>RUT</th><th>Nivel</th><th>Avance</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-weight:600"><input type="checkbox" id="dvon" ${DVON?'checked':''} style="width:20px;height:20px"> Validar el dígito verificador del RUT</label>
+  ${DVON?'<p style="margin:0 0 4px;color:var(--muted);font-size:.86rem">Activado: se rechaza un RUT cuyo dígito verificador no calce. Vale para el ingreso manual y para el Excel.</p>':'<p class="warnbox" style="margin:4px 0">Desactivado: puede haber errores. El sistema no podrá avisar si un RUT está mal escrito. Úsalo solo para RUT provisorios (desde 100.000.000).</p>'}
   <h3 style="margin-top:22px">Importar desde Excel</h3>
   <p style="margin:4px 0 8px;color:var(--muted)">Primera fila: encabezados (se ignora). Desde la segunda: columna A con el nombre completo, columna B con el RUT y columna C con el nivel, NT1 o NT2.</p>
   <table class="al" style="max-width:520px;font-size:.88rem"><thead><tr><th>A · Nombre completo</th><th>B · RUT</th><th>C · Nivel</th></tr></thead><tbody><tr><td style="color:var(--muted)">(fila 1 de encabezados)</td><td></td><td></td></tr><tr><td>Nombre Apellido</td><td>11.111.111-1</td><td>NT1</td></tr><tr><td>Nombre Apellido</td><td>22.222.222-2</td><td>NT2</td></tr></tbody></table>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px"><label class="btn" for="xl" style="cursor:pointer">Subir Excel</label><input type="file" id="xl" accept=".xlsx,.xls,.csv" style="position:absolute;left:-9999px"><button class="b2" id="xfmt">Copiar formato</button><span style="color:var(--muted);font-size:.86rem">En la app instalada, un botón descarga la plantilla .xlsx.</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px"><label class="btn" for="xl" style="cursor:pointer">Subir Excel</label><input type="file" id="xl" accept=".xlsx,.xls,.csv" style="position:absolute;left:-9999px"><button class="b2" id="xtpl">Descargar plantilla (.xlsx)</button><button class="b2" id="xlst">Descargar lista de alumnos (.xlsx)</button></div>
   ${xresHTML()}
   <h3 style="margin-top:22px">Agregar alumno/a</h3>
   <div class="addf"><div><label class="f" for="nn" style="margin-top:6px">Nombre completo</label><input id="nn" type="text" placeholder="Nombre y apellidos"></div>
@@ -807,8 +811,9 @@ function bind(m){
       if(st.list.some(a=>a.rut===ru)){toast('Ya existe un alumno con ese RUT.');return}
       const x={id:++uid,name:v,rut:ru,lvl:nl.value,sel:{},obs:{},syn:{f:{},a:{},r:{}},obsG:''};st.list.push(x);st.cur=x.id;render();toast(v+' agregado/a. Ya aparece en la lista de arriba.')}}
   const xl=$('#xl');if(xl)xl.onchange=()=>{if(xl.files[0])importXl(xl.files[0])};
-  const xf=$('#xfmt');if(xf)xf.onclick=()=>{const t='Nombre completo\tRUT\tNivel\nNombre Apellido\t11.111.111-1\tNT1\nNombre Apellido\t22.222.222-2\tNT2';
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Formato copiado. Pégalo en la celda A1 de un Excel nuevo.')).catch(()=>toast('No pude copiar. Escribe en A1 "Nombre completo", en B1 "RUT", en C1 "Nivel", y desde la fila 2 los datos.'))};
+  const dvc=$('#dvon');if(dvc)dvc.onchange=()=>{DVON=dvc.checked;try{localStorage.setItem('informe_hogar_dv',DVON?'1':'0')}catch(e){}render()};
+  const xt=$('#xtpl');if(xt)xt.onclick=()=>dlXlsx([['Nombre completo','RUT','Nivel'],['Nombre Apellido','11.111.111-1','NT1'],['Nombre Apellido','22.222.222-2','NT2']],'plantilla-alumnos.xlsx');
+  const xs=$('#xlst');if(xs)xs.onclick=()=>{if(!st.list.length){toast('No hay alumnos para descargar.');return}dlXlsx([['Nombre completo','RUT','Nivel']].concat(st.list.map(a=>[a.name,a.rut||'',a.lvl])),'lista-alumnos.xlsx')};
   const sa=$('#sub-alu');if(sa){sa.onclick=()=>{st.sub='alu';render()};$('#sub-ind').onclick=()=>{st.sub='ind';render()}}
   const ml=$('#mlv');if(ml)ml.onchange=()=>{st.mlv=ml.value;render()};
   const gm=$('#gomant');if(gm)gm.onclick=()=>{st.view='alu';st.sub='ind';st.mlv=a.lvl;render()};
