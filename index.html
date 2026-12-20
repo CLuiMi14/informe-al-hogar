@@ -238,6 +238,8 @@ header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!impo
 <script src="jspdf.plugin.autotable.min.js"></script>
 <script src="jszip.min.js"></script>
 <script src="informe-pdf.js"></script>
+<script src="mantenimiento.js"></script>
+<script src="mant-config.js"></script>
 <script>
 const SC=[
  ['L','Logrado','Lo realiza por sí mismo/a y lo demuestra en distintas ocasiones.'],
@@ -892,6 +894,7 @@ function doBackup(){const j=JSON.stringify(snap());const f=new Date();const p=n=
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);localStorage.setItem(BK,String(Date.now()));bkBanner();toast('Respaldo guardado: '+name+'. Revisa tu carpeta de descargas.')}
 async function hashPin(p){const salt='ih1';if(!(window.crypto&&crypto.subtle))return 'x'+btoa(salt+p);
   const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+if(window.CL_MANT)window.CL_MANT.backup=()=>doBackup();
 let restoreArm=false;
 function vResp(){const d=dias(),hasPin=!!localStorage.getItem(PK);
   return `<div class="card rp"><div class="scr-h"><h2>Respaldo y seguridad</h2></div>
@@ -904,7 +907,7 @@ function vResp(){const d=dias(),hasPin=!!localStorage.getItem(PK);
   <hr><h3>PIN de acceso (opcional)</h3>
   <p>${hasPin?'Hay un PIN activo. Se pide al abrir la app. El PIN es de este dispositivo y no va en el respaldo. Los datos guardados no están cifrados: el PIN solo bloquea la pantalla.':'Sin PIN. Puedes poner uno de 4 a 6 números. No se puede recuperar si lo olvidas, solo borrando los datos del dispositivo.'}</p>
   <div class="row"><input type="password" id="pin1" inputmode="numeric" maxlength="6" placeholder="Nuevo PIN" autocomplete="off"><button id="pin-set">${hasPin?'Cambiar PIN':'Activar PIN'}</button>${hasPin?'<button class="sec" id="pin-off">Quitar PIN</button>':''}</div>
-  </div>`}
+  <div id="clm-host"></div></div>`}
 function bindResp(){const g=i=>document.getElementById(i);if(!g('bk-do'))return;
   g('bk-do').onclick=doBackup;
   g('bk-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('El archivo no es un respaldo válido.');return}
