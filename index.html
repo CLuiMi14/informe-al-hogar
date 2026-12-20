@@ -238,7 +238,7 @@ header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!impo
 <script src="jspdf.plugin.autotable.min.js"></script>
 <script src="jszip.min.js"></script>
 <script src="informe-pdf.js"></script>
-<script src="mantenimiento.js"></script>
+<script src="guardar.js"></script><script src="mantenimiento.js"></script>
 <script src="mant-config.js"></script>
 <script>
 const SC=[
@@ -888,10 +888,11 @@ function bkBanner(){const b=$('#bk'),d=dias();let t,w=false;
   else if(d>=7){t='Han pasado '+d+' días desde el último respaldo. Toca aquí para hacerlo.';w=true}
   else{t='Último respaldo: '+(d===0?'hoy':'hace '+d+(d===1?' día':' días'))+'.'}
   b.textContent=t;b.className='bk on'+(w?' warn':'');b.onclick=()=>{st.view='resp';render();window.scrollTo({top:0})}}
-function doBackup(){const j=JSON.stringify(snap());const f=new Date();const p=n=>String(n).padStart(2,'0');
+async function doBackup(){const j=JSON.stringify(snap());const f=new Date();const p=n=>String(n).padStart(2,'0');
   const name='respaldo-informe-al-hogar-'+f.getFullYear()+p(f.getMonth()+1)+p(f.getDate())+'.json';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);localStorage.setItem(BK,String(Date.now()));bkBanner();toast('Respaldo guardado: '+name+'. Revisa tu carpeta de descargas.')}
+  const r=await CLGuardar.guardar(new Blob([j],{type:'application/json'}),name,{titulo:'Respaldo Informe al hogar'});
+  if(r==='cancelado'){toast(CLGuardar.mensaje(r));return}
+  localStorage.setItem(BK,String(Date.now()));bkBanner();toast(CLGuardar.mensaje(r))}
 async function hashPin(p){const salt='ih1';if(!(window.crypto&&crypto.subtle))return 'x'+btoa(salt+p);
   const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 if(window.CL_MANT)window.CL_MANT.backup=()=>doBackup();
@@ -901,7 +902,7 @@ function vResp(){const d=dias(),hasPin=!!localStorage.getItem(PK);
   <p>Los datos se guardan solo en este dispositivo. Si borras los datos del navegador o desinstalas la app, se pierden. Para pasar tu trabajo de un dispositivo a otro, haz un respaldo y restáuralo en el otro.</p>
   <p><b>Último respaldo:</b> ${d===null?'nunca':d===0?'hoy':'hace '+d+' días'}</p>
   <div class="row"><button id="bk-do">Hacer respaldo (descargar archivo)</button></div>
-  <div class="row"><label>Restaurar desde archivo: <input type="file" id="bk-file" accept=".json,application/json"></label></div>
+  <div class="row"><label>Restaurar desde archivo: <input type="file" id="bk-file" accept=".json,application/json,.txt,text/plain"></label></div>
   <p>Restaurar <b>reemplaza</b> todos los datos de este dispositivo por los del archivo. Antes se guarda una copia automática de lo actual.</p>
   <div class="row"><button class="sec" id="bk-undo">Deshacer última restauración</button></div>
   <hr><h3>PIN de acceso (opcional)</h3>
