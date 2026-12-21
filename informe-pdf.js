@@ -67,7 +67,7 @@ function buildInformePdf(a,detail){
       const body=s.ind.map((x,ii)=>[pdfTxt((si+1)+'.'+(ii+1)+' '+x.t+(x.oa&&x.oa.length?' (OA '+x.oa.join(', ')+')':'')),'','','','','']);
       doc.autoTable({startY:y,margin:{left:M,right:M,bottom:16},tableWidth:CW,theme:'grid',
         head:[['Indicador','L','ML','EP','NO','NT']],body,rowPageBreak:'avoid',showHead:'everyPage',
-        styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:1.6,bottom:1.6,left:1.6,right:1.6},lineColor:LN,lineWidth:.3,textColor:INK,valign:'middle',minCellHeight:7},
+        styles:{font:'helvetica',fontSize:10,cellPadding:{top:1.6,bottom:1.6,left:1.6,right:1.6},lineColor:LN,lineWidth:.3,textColor:INK,valign:'middle',minCellHeight:7},
         headStyles:{fillColor:[228,237,249],textColor:INK,fontSize:7.5,halign:'center',fontStyle:'bold'},
         columnStyles:{0:{cellWidth:CW-60,halign:'left'},1:{cellWidth:12},2:{cellWidth:12},3:{cellWidth:12},4:{cellWidth:12},5:{cellWidth:12}},
         didParseCell:d=>{if(d.section==='head'&&d.column.index===0)d.cell.styles.halign='left'},
