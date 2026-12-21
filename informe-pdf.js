@@ -40,7 +40,7 @@ function buildInformePdf(a,detail){
   let ty=y+(bh-th)/2;tl.forEach(([l,sz,b,lh])=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);setC(b?INK:[68,68,68]);doc.text(l,cx,ty+lh*0.78,{align:'center'});ty+=lh});
   y+=bh+3;doc.setDrawColor(...BR);doc.setLineWidth(.4);doc.line(M,y,M+CW,y);y+=6;
   doc.setFont('helvetica','normal');doc.setFontSize(12);setC(MU);doc.text(pdfTxt('INFORME PEDAGÓGICO DE APRENDIZAJES PARA EL HOGAR · '+a.lvl+' · 2026'),PW/2,y+3.5,{align:'center'});y+=9;
-  y+=1;const rows=[['RUT',a.rut||'','Nivel',a.lvl],['Educadora','Nelly Flores','Período','Marzo–diciembre 2026']],H=CW/2,bh2=7.5+rows.length*5.6+3;
+  y+=1;const rows=[['RUT',a.rut||'','Nivel',a.lvl],['Educadora',HDR.educ||'','Período','Marzo–diciembre 2026']],H=CW/2,bh2=7.5+rows.length*5.6+3;
   doc.setDrawColor(200,208,222);doc.setLineWidth(.3);doc.roundedRect(M,y,CW,bh2,2,2,'S');
   let yy=y+6;doc.setFont('helvetica','bold');doc.setFontSize(12);setC(BR);doc.text(pdfTxt(a.name),PW/2,yy,{align:'center'});yy+=7.5;
   rows.forEach(r=>{[[0,r[0],r[1]],[H,r[2],r[3]]].forEach(([dx,k,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(9);setC(BR);doc.text(pdfTxt(k),M+4+dx,yy);doc.setFont('helvetica','normal');setC(INK);doc.text(pdfTxt(v),M+dx+24,yy)});yy+=5.6});y+=bh2+4;
@@ -88,7 +88,10 @@ function buildInformePdf(a,detail){
   heading('Observación individual de la educadora');para(a.obsG||'Sin observación.',10,a.obsG?INK:MU);
   heading('Mensaje de cierre');para('Ha sido una alegría acompañar su crecimiento y aprendizaje durante este año. Valoramos sus avances, descubrimientos y experiencias, reconociendo que cada niño y niña construye sus aprendizajes a su propio ritmo. Agradecemos a la familia la confianza y colaboración.');
   y+=40;ensure(14);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(M+4,y,M+CW/2-8,y);doc.line(M+CW/2+8,y,M+CW-4,y);
-  doc.setFont('helvetica','normal');doc.setFontSize(8.5);setC(MU);doc.text('Firma educadora',M+(CW/2-12)/2+4,y+4.5,{align:'center'});doc.text(pdfTxt('Firma apoderado/a'),M+CW/2+8+(CW/2-12)/2,y+4.5,{align:'center'});y+=14;
+  [[M+(CW/2-12)/2+4,'Educadora',HDR.educ],[M+CW/2+8+(CW/2-12)/2,HDR.cargo2||'Director',HDR.firma2]].forEach(([cx,c,n])=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(11);const w1=doc.getTextWidth('FIRMA ');doc.setFontSize(12);const w2=doc.getTextWidth(pdfTxt(c)),x0=cx-(w1+w2)/2;setC(INK);
+    doc.setFontSize(11);doc.text('FIRMA ',x0,y+4.8);doc.setFontSize(12);doc.text(pdfTxt(c),x0+w1,y+4.8);
+    if(n){doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text(pdfTxt(n),cx,y+10.5,{align:'center'})}});y+=18;
   para('Instrumento pedagógico, formativo e informativo. No constituye una calificación ni un diagnóstico.',7.5,MU);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8.5);setC(MU);doc.text(pdfTxt(a.name+' · '+a.lvl+' · Página '+i+' de '+n),PW/2,PH-8,{align:'center'})}
   return doc}
