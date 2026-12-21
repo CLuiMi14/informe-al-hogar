@@ -33,7 +33,7 @@ function buildInformePdf(a,detail){
   /* Encabezado: insignia liceo (64 pt) a la izquierda, insignia SLEP (52 pt) a la derecha, textos al centro */
   const PT=0.3528,hL=64*PT,hR=52*PT,iw=(im,h)=>im?h*im.w/im.h:0,wL=iw(HDR.imgL,hL),wR=iw(HDR.imgR,hR);
   const tw=CW-Math.max(wL,hL*0.8)-Math.max(wR,hR*0.8)-8,cx=M+Math.max(wL,hL*0.8)+4+tw/2;
-  const tl=[];[['Servicio Local de Educación Pública (SLEP) '+HDR.slep,16,1.3],[String(HDR.liceo).toUpperCase(),14,1.3],[HDR.dir,11,1.2]].forEach(([t,sz,k],i)=>{if(!String(t).trim())return;doc.setFont('helvetica',i<2?'bold':'normal');doc.setFontSize(sz);doc.splitTextToSize(pdfTxt(t),tw).forEach(l=>tl.push([l,sz,i<2,sz*PT*k]))});
+  const tl=[];[['Servicio Local de Educación Pública (SLEP) '+HDR.slep,16,1.3],[String(HDR.liceo).toUpperCase(),13,1.3],[HDR.dir,10,1.2]].forEach(([t,sz,k],i)=>{if(!String(t).trim())return;doc.setFont('helvetica',i<2?'bold':'normal');doc.setFontSize(sz);doc.splitTextToSize(pdfTxt(t),tw).forEach(l=>tl.push([l,sz,i<2,sz*PT*k]))});
   const th=tl.reduce((n,r)=>n+r[3],0)+2,bh=Math.max(th,hL,hR);
   if(HDR.imgL)doc.addImage(HDR.imgL.d,'PNG',M,y+(bh-hL)/2,wL,hL);
   if(HDR.imgR)doc.addImage(HDR.imgR.d,'PNG',M+CW-wR,y+(bh-hR)/2,wR,hR);
