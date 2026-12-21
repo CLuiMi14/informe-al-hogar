@@ -681,6 +681,38 @@ function openMasivo(){
       try{await descargarInformes(L,st.detail,(i,n)=>{const m=o.querySelector('#mc');if(m)m.textContent='Generando '+Math.min(i+1,n)+' de '+n+'…'});o.remove();toast(L.length+(L.length===1?' PDF generado.':' PDF generados en un .zip. Revisa tu carpeta de descargas.'))}
       catch(e){busy=false;draw();toast('No pude generar los PDF: '+e.message)}}}
   draw()}
+/* ===== Editar alumno e histórico de cambios ===== */
+function fmtFH(iso){const d=new Date(iso),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function openEdit(id){
+  const a=st.list.find(x=>x.id===id);if(!a)return;let armed=false;
+  const o=document.createElement('div');o.className='mo';document.body.appendChild(o);
+  o.innerHTML=`<div class="bx" role="dialog" aria-label="Editar alumno"><div class="hd"><h2>Editar alumno/a</h2></div><div class="bd">
+   <label class="f" for="en">Nombre completo</label><input id="en" type="text" value="${esc(a.name)}">
+   <label class="f" for="er">RUT</label><input id="er" type="text" value="${esc(a.rut||'')}" autocomplete="off">
+   <label class="f" for="el">Nivel</label><select id="el" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit"><option ${a.lvl==='NT1'?'selected':''}>NT1</option><option ${a.lvl==='NT2'?'selected':''}>NT2</option></select>
+   <p class="warnbox" id="ew" style="display:none">Cambiar de nivel borra las evaluaciones y observaciones de este alumno, porque los indicadores son distintos. Pulsa Guardar otra vez para confirmar.</p></div>
+   <div class="ft"><span></span><span style="display:flex;gap:8px"><button class="b2" id="ex">Cancelar</button><button class="btn" id="es">Guardar</button></span></div></div>`;
+  const q=s=>o.querySelector(s);q('#ex').onclick=()=>o.remove();
+  q('#es').onclick=()=>{
+    const n=q('#en').value.trim().replace(/\s+/g,' ');if(!n){toast('Escribe el nombre completo.');return}
+    const ru=cleanRut(q('#er').value);if(!ru){toast('El RUT no es válido ('+rutHint(q('#er').value)+').');return}
+    if(st.list.some(x=>x.id!==a.id&&x.rut===ru)){toast('Ya existe otro alumno con ese RUT.');return}
+    const lvl=q('#el').value,ch=[];
+    if(n!==a.name)ch.push('nombre');if(ru!==a.rut)ch.push('RUT');if(lvl!==a.lvl)ch.push('nivel');
+    if(!ch.length){o.remove();toast('No hubo cambios.');return}
+    if(lvl!==a.lvl&&!armed){armed=true;q('#ew').style.display='block';return}
+    const antes=a.name;
+    if(lvl!==a.lvl){a.sel={};a.obs={};a.syn={f:{},a:{},r:{}};a.obsG=''}
+    a.name=n;a.rut=ru;a.lvl=lvl;
+    (st.hist=st.hist||[]).push({t:new Date().toISOString(),id:a.id,name:n,antes:antes,campos:ch});
+    o.remove();render();toast('Cambios guardados: '+n+'.')}}
+function openHist(){
+  const o=document.createElement('div');o.className='mo';document.body.appendChild(o);
+  const h=(st.hist||[]).slice().reverse();
+  o.innerHTML=`<div class="bx" role="dialog" aria-label="Histórico de cambios"><div class="hd"><h2>Histórico de cambios</h2><div style="color:#5A6580;font-size:.88rem">Más recientes primero.</div></div><div class="bd">`+
+   (h.length?`<table class="al"><thead><tr><th>Fecha y hora</th><th>Alumno/a</th><th>Cambió</th></tr></thead><tbody>${h.map(e=>`<tr><td style="white-space:nowrap">${fmtFH(e.t)}</td><td>${esc(e.name)}${e.antes&&e.antes!==e.name?`<div style="color:#5A6580;font-size:.82rem">antes: ${esc(e.antes)}</div>`:''}</td><td>${esc((e.campos||[]).join(', '))}</td></tr>`).join('')}</tbody></table>`:'<p>Aún no hay cambios registrados.</p>')+
+   `</div><div class="ft"><span></span><button class="btn" id="hx">Cerrar</button></div></div>`;
+  o.querySelector('#hx').onclick=()=>o.remove()}
 function toast(t){st.toast=t;const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
 
 function fillSel(){const s=$('#stu');s.innerHTML=st.list.map(a=>`<option value="${a.id}" ${a.id===st.cur?'selected':''}>${esc(a.name)} (${a.lvl})</option>`).join('')||'<option>Sin alumnos</option>';
@@ -728,11 +760,12 @@ async function importXl(f){
 function vAluList(){
   const rows=st.list.map(a=>{lv(a.lvl);const nt=TOTf()===0;return `<tr><td><b>${esc(a.name)}</b></td><td style="white-space:nowrap">${esc(a.rut||'')}</td><td><span class="lvl ${nt?'warn':''}">${a.lvl}</span></td>
    <td><div class="mini"><div class="bar"><i style="width:${nt?0:pct(a)}%"></i></div><span class="cnt">${nt?'sin indicadores':pct(a)+'%'}</span></div></td>
-   <td style="white-space:nowrap"><button class="b2" data-a="eval" data-id="${a.id}">Evaluar</button> <button class="b2" data-a="inf" data-id="${a.id}">Informe</button> <button class="b2 danger" data-a="del" data-id="${a.id}">${st.del===a.id?'¿Seguro? Eliminar':'Eliminar'}</button></td></tr>`}).join('');
+   <td style="white-space:nowrap"><button class="b2" data-a="eval" data-id="${a.id}">Evaluar</button> <button class="b2" data-a="inf" data-id="${a.id}">Informe</button> <button class="b2" data-a="edit" data-id="${a.id}">Editar</button> <button class="b2 danger" data-a="del" data-id="${a.id}">${st.del===a.id?'¿Seguro? Eliminar':'Eliminar'}</button></td></tr>`}).join('');
   const comp=st.list.filter(a=>pct(a)===100).length;
   return `<div class="scr-h" style="margin-top:6px"><h2>Alumnos</h2><span class="cnt">${st.list.length} alumnos · ${comp} informe${comp===1?'':'s'} completo${comp===1?'':'s'}</span></div>
   <p style="margin-top:0;color:var(--muted)">Agrega al curso una vez. Luego elige al alumno en la lista de arriba y evalúa sus indicadores. Los 3 alumnos son de ejemplo.</p>
   <div style="overflow-x:auto"><table class="al"><thead><tr><th>Alumno/a</th><th>RUT</th><th>Nivel</th><th>Avance</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div style="margin-top:12px"><button class="b2" id="hist">Ver histórico de cambios (${(st.hist||[]).length})</button></div>
   <label style="display:flex;gap:8px;align-items:center;margin:14px 0 4px;font-weight:600"><input type="checkbox" id="dvon" ${DVON?'checked':''} style="width:20px;height:20px"> Validar el dígito verificador del RUT</label>
   ${DVON?'<p style="margin:0 0 4px;color:var(--muted);font-size:.86rem">Activado: se rechaza un RUT cuyo dígito verificador no calce. Vale para el ingreso manual y para el Excel.</p>':'<p class="warnbox" style="margin:4px 0">Desactivado: puede haber errores. El sistema no podrá avisar si un RUT está mal escrito. Úsalo solo para RUT provisorios (desde 100.000.000).</p>'}
   <h3 style="margin-top:22px">Importar desde Excel</h3>
@@ -833,7 +866,9 @@ function bind(m){
   const a=S0();
   m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,act=b.dataset.a;
     if(act==='del'){if(st.del===id){st.list=st.list.filter(x=>x.id!==id);st.del=null;if(st.cur===id&&st.list[0])st.cur=st.list[0].id}else st.del=id;render();return}
+    if(act==='edit'){openEdit(id);return}
     st.del=null;st.cur=id;st.scr=0;st.view=act;render();window.scrollTo({top:0})});
+  const hb=$('#hist');if(hb)hb.onclick=openHist;
   const add=$('#add');if(add){const nl=$('#nl');nl.onchange=()=>$('#w1').style.display=nl.value==='NT1'?'block':'none';
     add.onclick=()=>{const v=$('#nn').value.trim().replace(/\s+/g,' ');if(!v){toast('Escribe el nombre completo del alumno o alumna.');return}
       const ru=cleanRut($('#nr').value);if(!ru){toast('El RUT no es válido ('+rutHint($('#nr').value)+'). Escríbelo como 12.345.678-5.');return}
@@ -874,9 +909,9 @@ function setVm(m){const a=$('#app');a.className='app'+(m==='pc'?' pc':m==='cel'?
 [['auto','#vm-auto'],['pc','#vm-pc'],['cel','#vm-cel']].forEach(([k,i])=>$(i).onclick=()=>setVm(k));
 /* ===== Guardado local, respaldo y PIN ===== */
 const SK='informe_hogar_v1',PK='informe_hogar_pin',BK='informe_hogar_lastbk';
-function snap(){return {v:1,uid,iid,list:st.list,cur:st.cur,LV:{NT1:LV.NT1,NT2:LV.NT2}}}
+function snap(){return {v:1,uid,iid,list:st.list,cur:st.cur,hist:st.hist||[],LV:{NT1:LV.NT1,NT2:LV.NT2}}}
 function applySnap(d){if(!d||d.v!==1||!Array.isArray(d.list)||!d.LV||!d.LV.NT1||!d.LV.NT2)return false;
-  LV.NT1=d.LV.NT1;LV.NT2=d.LV.NT2;iid=d.iid||iid;uid=d.uid||uid;st.list=d.list;st.cur=d.cur;
+  LV.NT1=d.LV.NT1;LV.NT2=d.LV.NT2;iid=d.iid||iid;uid=d.uid||uid;st.list=d.list;st.cur=d.cur;st.hist=Array.isArray(d.hist)?d.hist:[];
   if(!st.list.some(x=>x.id===st.cur))st.cur=st.list[0]?st.list[0].id:0;lv('NT2');return true}
 let lastSaved='';
 function persist(){try{const j=JSON.stringify(snap());if(j!==lastSaved){localStorage.setItem(SK,j);lastSaved=j}}catch(e){}}
