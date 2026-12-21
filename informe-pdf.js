@@ -30,11 +30,20 @@ function buildInformePdf(a,detail){
     doc.setFont('helvetica','normal');setC(INK)}
   const tot={L:0,ML:0,EP:0,NO:0,NT:0};IND.forEach((_,si)=>{const c=sc(a,si);SC.forEach(([k])=>tot[k]+=c[k])});
   /* ---- Página 1 ---- */
-  doc.setFont('helvetica','normal');doc.setFontSize(8);setC(MU);doc.text(pdfTxt('INFORME PEDAGÓGICO DE APRENDIZAJES PARA EL HOGAR · '+a.lvl+' · 2026'),PW/2,y+3,{align:'center'});y+=8;
-  doc.setFont('helvetica','bold');doc.setFontSize(18);setC(BR);doc.text(pdfTxt(a.name),PW/2,y+5,{align:'center'});y+=11;
-  const rows=[['RUT',a.rut||''],['Nivel',a.lvl],['Establecimiento','Liceo Técnico Profesional Mannheim'],['Educadora','Nelly Flores'],['Período','Marzo–diciembre 2026']];
+  /* Encabezado: insignia liceo (64 pt) a la izquierda, insignia SLEP (52 pt) a la derecha, textos al centro */
+  const PT=0.3528,hL=64*PT,hR=52*PT,iw=(im,h)=>im?h*im.w/im.h:0,wL=iw(HDR.imgL,hL),wR=iw(HDR.imgR,hR);
+  const tw=CW-Math.max(wL,hL*0.8)-Math.max(wR,hR*0.8)-8,cx=M+Math.max(wL,hL*0.8)+4+tw/2;
+  const tl=[];[['Servicio Local de Educación Pública (SLEP) '+HDR.slep,16,1.3],[String(HDR.liceo).toUpperCase(),14,1.3],[HDR.dir,11,1.2]].forEach(([t,sz,k],i)=>{if(!String(t).trim())return;doc.setFont('helvetica',i<2?'bold':'normal');doc.setFontSize(sz);doc.splitTextToSize(pdfTxt(t),tw).forEach(l=>tl.push([l,sz,i<2,sz*PT*k]))});
+  const th=tl.reduce((n,r)=>n+r[3],0)+2,bh=Math.max(th,hL,hR);
+  if(HDR.imgL)doc.addImage(HDR.imgL.d,'PNG',M,y+(bh-hL)/2,wL,hL);
+  if(HDR.imgR)doc.addImage(HDR.imgR.d,'PNG',M+CW-wR,y+(bh-hR)/2,wR,hR);
+  let ty=y+(bh-th)/2;tl.forEach(([l,sz,b,lh])=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);setC(b?INK:[68,68,68]);doc.text(l,cx,ty+lh*0.78,{align:'center'});ty+=lh});
+  y+=bh+3;doc.setDrawColor(...BR);doc.setLineWidth(.4);doc.line(M,y,M+CW,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(12);setC(MU);doc.text(pdfTxt('INFORME PEDAGÓGICO DE APRENDIZAJES PARA EL HOGAR · '+a.lvl+' · 2026'),PW/2,y+3.5,{align:'center'});y+=9;
+  doc.setFont('helvetica','bold');doc.setFontSize(26);setC(BR);doc.text(pdfTxt(a.name),PW/2,y+7,{align:'center'});y+=13;
+  const rows=[['RUT',a.rut||'','Nivel',a.lvl],['Educadora','Nelly Flores','Período','Marzo–diciembre 2026']],H=CW/2;
   doc.setDrawColor(200,208,222);doc.setLineWidth(.3);doc.roundedRect(M,y,CW,rows.length*5.6+3,2,2,'S');
-  let yy=y+5.4;rows.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(9);setC(BR);doc.text(pdfTxt(k),M+4,yy);doc.setFont('helvetica','normal');setC(INK);doc.text(pdfTxt(v),M+40,yy);yy+=5.6});y+=rows.length*5.6+7;
+  let yy=y+5.4;rows.forEach(r=>{[[0,r[0],r[1]],[H,r[2],r[3]]].forEach(([dx,k,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(9);setC(BR);doc.text(pdfTxt(k),M+4+dx,yy);doc.setFont('helvetica','normal');setC(INK);doc.text(pdfTxt(v),M+dx+(dx?24:24),yy)});yy+=5.6});y+=rows.length*5.6+7;
   if(miss){doc.setFillColor(255,244,220);doc.rect(M,y,CW,7,'F');doc.setFillColor(224,168,0);doc.rect(M,y,1.2,7,'F');doc.setFont('helvetica','normal');doc.setFontSize(9);setC(INK);doc.text(pdfTxt('Faltan '+miss+' indicadores por evaluar. En el informe final aparecerán sin marca.'),M+4,y+4.6);y+=10}
   heading('Mensaje a la familia');
   para('Este informe resume los aprendizajes y avances observados durante el año en experiencias de juego, exploración, conversación, creación y vida cotidiana. No es una nota ni una comparación con otros niños y niñas.');
