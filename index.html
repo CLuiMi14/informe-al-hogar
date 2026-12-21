@@ -663,6 +663,25 @@ const sc=(a,si)=>{lv(a.lvl);const c={L:0,ML:0,EP:0,NO:0,NT:0};IND[si].ind.forEac
 function avg(a,si){const c=sc(a,si);const n=c.L+c.ML+c.EP;return n?(c.L*3+c.ML*2+c.EP)/n:null}
 function auto(a){lv(a.lvl);const f=new Set(),p=new Set();IND.forEach((_,si)=>{const m=avg(a,si);if(m===null||done(a,si)<IND[si].ind.length*0.6)return;
   if(m>=2.5&&NF[si]!==null)f.add(NF[si]);if(m<=1.6&&NA[si]!==null)p.add(NA[si])});return {f,a:p}}
+
+/* Pool de observaciones según Recomendaciones para la familia (orden = RECO). {N} = nombre del alumno. */
+const OBS_SOLO=[
+'{N} disfruta cuando se comparte una historia y se conversa sobre ella. Seguir leyendo juntos cada día, preguntarle qué pasó y qué piensa, y jugar con rimas y palabras nuevas, enriquecerá su vocabulario y su comprensión. ¡Que siga disfrutando de los cuentos!',
+'{N} está descubriendo cómo funcionan los números en la vida diaria. Contar objetos, comparar cantidades y resolver pequeños desafíos en casa fortalecerá su pensamiento matemático. ¡Cada juego suma!',
+'{N} avanza en su camino hacia la lectura y la escritura. Jugar a encontrar sonidos iniciales, separar palabras en sílabas y animarle a escribir a su manera, sin corregir, le dará seguridad para seguir aprendiendo.',
+'{N} está creciendo en independencia. Darle tareas simples, como guardar sus cosas, ayudar a poner la mesa o vestirse sin ayuda, le permite sentirse capaz y tener valoración. ¡Confiar en sus posibilidades impulsa su crecimiento!',
+'{N} se enriquece al jugar y compartir con otros. Conversar sobre lo que siente, escuchar a los demás y buscar acuerdos juntos le ayudará a convivir mejor. Los juegos en equipo son una gran oportunidad para practicarlo.',
+'{N} muestra curiosidad por conocer su entorno. Salir a observar plantas, animales o el clima, hacer preguntas y probar experimentos sencillos en casa alimentará su deseo de descubrir. ¡Que siga preguntando!',
+'{N} ha ido mejorando en su motricidad fina. Dibujar, recortar, armar y modelar con masa o greda le permitirá lograr movimientos cada vez más precisos y expresar su creatividad. ¡Con cada trabajo irá logrando grandes cosas!',
+'{N} disfruta usando su cuerpo para aprender. Saltar, correr, trepar, lanzar y atrapar, o recorrer circuitos de equilibrio, fortalecerá su coordinación y su confianza. ¡El juego al aire libre es un gran aliado!'];
+const OBS_FR=[['compartir lecturas y conversaciones, y jugar con las palabras','fortalece el lenguaje y la comprensión'],['jugar a contar, comparar y resolver problemas','fortalece el pensamiento matemático'],['jugar con sonidos y sílabas, y animar su escritura espontánea','prepara la lectura y la escritura'],['darle pequeñas responsabilidades diarias','fortalece la autonomía'],['jugar en equipo y conversar para resolver conflictos','fortalece la convivencia'],['explorar, observar y experimentar con su entorno','despierta la curiosidad'],['dibujar, recortar, construir y modelar','fortalece la motricidad fina y la creatividad'],['jugar con movimiento, equilibrio y coordinación','fortalece la motricidad gruesa']];
+function obsReco(a){const au=auto(a),ix=RECO.map((_,i)=>i).filter(i=>eff(a,'r',i,au));if(!ix.length)return '';
+  const N=String(a.name||'').trim().split(/\s+/)[0]||'El alumno';
+  if(ix.length===1)return OBS_SOLO[ix[0]].replace(/\{N\}/g,N);
+  const det=ix.length<=3,it=ix.map(i=>OBS_FR[i][0]+(det?' ('+OBS_FR[i][1]+')':'')),
+    lista=it.length>1?it.slice(0,-1).join(it.some(x=>x.includes(','))?'; ':', ')+' y '+it[it.length-1]:it[0];
+  return N+' está en un momento de aprendizaje en el que cada experiencia suma. Para acompañar su avance en casa, les sugerimos '+lista+'. '+(det?'':'Pueden elegir las que más se ajusten a su rutina. ')+'Cada pequeño paso cuenta. ¡Sigan celebrando los logros de '+N+'!'}
+function regenObs(a,force){const t=obsReco(a);if(force||!a.obsG||a.obsG===a.obsAuto){a.obsG=t;a.obsAuto=t;const og=document.getElementById('og');if(og)og.value=t;return true}return false}
 const eff=(a,g,i,au)=>a.syn[g][i]!==undefined?a.syn[g][i]:(au[g]?au[g].has(i):false);
 function dlXlsx(aoa,name){try{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:34},{wch:16},{wch:8}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Alumnos');XLSX.writeFile(wb,name);toast('Archivo descargado: '+name+'. Revisa tu carpeta de descargas.')}catch(e){toast('No pude generar el Excel.')}}
 
@@ -863,7 +882,7 @@ function vSin(a){
   <h3>Fortalezas y avances destacados</h3><div style="margin-top:10px">${chk(FORT,'f')}</div>
   <h3 style="margin-top:22px">Aprendizajes que requieren mayor acompañamiento</h3><div style="margin-top:10px">${chk(APOYO,'a')}</div>
   <h3 style="margin-top:22px">Recomendaciones para la familia</h3><div style="margin-top:10px">${chk(RECO,'r')}</div>
-  <label class="f" for="og">Observación individual de la educadora</label><textarea id="og">${esc(a.obsG)}</textarea></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><label class="f" for="og">Observación individual de la educadora</label><button class="b2" id="ogr">Volver a generar desde las recomendaciones</button></div><p style="margin:2px 0 4px;color:var(--muted);font-size:.84rem">Se arma sola al marcar recomendaciones. Puedes editarla aquí; si ya la editaste, las nuevas marcas no la pisan.</p><textarea id="og">${esc(a.obsG)}</textarea></div>
   <div class="pager"><button class="btn ghost" id="prev">← Anterior</button><button class="btn" id="goinf">Ver informe final →</button></div>`}
 
 function stacked(c,t){return `<div class="sb" role="img" aria-label="${SC.map(([k])=>k+' '+c[k]).join(', ')}">`+SC.map(([k])=>c[k]?`<i style="width:${c[k]/t*100}%;background:${CLS[k]}" title="${k}: ${c[k]}"></i>`:'').join('')+`</div>`}
@@ -944,7 +963,8 @@ function bind(m){
     const si=st.scr;$('#pb').style.width=pw(a,si)+'%';$('#cn').textContent=`${done(a,si)} de ${IND[si].ind.length} marcados`;navHTML()});
   const ob=$('#ob');if(ob)ob.oninput=()=>a.obs[st.scr]=ob.value;
   const og=$('#og');if(og)og.oninput=()=>a.obsG=og.value;
-  m.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{a.syn[c.dataset.s][c.dataset.i]=c.checked});
+  m.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{a.syn[c.dataset.s][c.dataset.i]=c.checked;if(c.dataset.s==='r'){const ed=a.obsG&&a.obsG!==a.obsAuto;regenObs(a,false);if(ed)toast('No cambié tu observación editada. Usa «Volver a generar» si la quieres actualizar.')}});
+  const ogr=$('#ogr');if(ogr)ogr.onclick=()=>{regenObs(a,true);toast('Observación generada desde las recomendaciones.')};
   const pv=$('#prev');if(pv)pv.onclick=()=>{st.scr--;render();window.scrollTo({top:0})};
   const nx=$('#next');if(nx)nx.onclick=()=>{st.scr++;render();window.scrollTo({top:0})};
   const gi=$('#goinf');if(gi)gi.onclick=()=>{st.view='inf';render();window.scrollTo({top:0})};
