@@ -40,10 +40,10 @@ function buildInformePdf(a,detail){
   let ty=y+(bh-th)/2;tl.forEach(([l,sz,b,lh])=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);setC(b?INK:[68,68,68]);doc.text(l,cx,ty+lh*0.78,{align:'center'});ty+=lh});
   y+=bh+3;doc.setDrawColor(...BR);doc.setLineWidth(.4);doc.line(M,y,M+CW,y);y+=6;
   doc.setFont('helvetica','normal');doc.setFontSize(12);setC(MU);doc.text(pdfTxt('INFORME PEDAGÓGICO DE APRENDIZAJES PARA EL HOGAR · '+a.lvl+' · 2026'),PW/2,y+3.5,{align:'center'});y+=9;
-  doc.setFont('helvetica','bold');doc.setFontSize(26);setC(BR);doc.text(pdfTxt(a.name),PW/2,y+7,{align:'center'});y+=13;
-  const rows=[['RUT',a.rut||'','Nivel',a.lvl],['Educadora','Nelly Flores','Período','Marzo–diciembre 2026']],H=CW/2;
-  doc.setDrawColor(200,208,222);doc.setLineWidth(.3);doc.roundedRect(M,y,CW,rows.length*5.6+3,2,2,'S');
-  let yy=y+5.4;rows.forEach(r=>{[[0,r[0],r[1]],[H,r[2],r[3]]].forEach(([dx,k,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(9);setC(BR);doc.text(pdfTxt(k),M+4+dx,yy);doc.setFont('helvetica','normal');setC(INK);doc.text(pdfTxt(v),M+dx+(dx?24:24),yy)});yy+=5.6});y+=rows.length*5.6+7;
+  y+=1;const rows=[['RUT',a.rut||'','Nivel',a.lvl],['Educadora','Nelly Flores','Período','Marzo–diciembre 2026']],H=CW/2,bh2=7+rows.length*5.6+3;
+  doc.setDrawColor(200,208,222);doc.setLineWidth(.3);doc.roundedRect(M,y,CW,bh2,2,2,'S');
+  let yy=y+6;doc.setFont('helvetica','bold');doc.setFontSize(11);setC(BR);doc.text('Alumno/a',M+4,yy);setC(INK);doc.text(pdfTxt(a.name),M+28,yy);yy+=7;
+  rows.forEach(r=>{[[0,r[0],r[1]],[H,r[2],r[3]]].forEach(([dx,k,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(9);setC(BR);doc.text(pdfTxt(k),M+4+dx,yy);doc.setFont('helvetica','normal');setC(INK);doc.text(pdfTxt(v),M+dx+24,yy)});yy+=5.6});y+=bh2+4;
   if(miss){doc.setFillColor(255,244,220);doc.rect(M,y,CW,7,'F');doc.setFillColor(224,168,0);doc.rect(M,y,1.2,7,'F');doc.setFont('helvetica','normal');doc.setFontSize(9);setC(INK);doc.text(pdfTxt('Faltan '+miss+' indicadores por evaluar. En el informe final aparecerán sin marca.'),M+4,y+4.6);y+=10}
   heading('Mensaje a la familia');
   para('Este informe resume los aprendizajes y avances observados durante el año en experiencias de juego, exploración, conversación, creación y vida cotidiana. No es una nota ni una comparación con otros niños y niñas.');
@@ -67,7 +67,7 @@ function buildInformePdf(a,detail){
       const body=s.ind.map((x,ii)=>[pdfTxt((si+1)+'.'+(ii+1)+' '+x.t+(x.oa&&x.oa.length?' (OA '+x.oa.join(', ')+')':'')),'','','','','']);
       doc.autoTable({startY:y,margin:{left:M,right:M,bottom:16},tableWidth:CW,theme:'grid',
         head:[['Indicador','L','ML','EP','NO','NT']],body,rowPageBreak:'avoid',showHead:'everyPage',
-        styles:{font:'helvetica',fontSize:9,cellPadding:{top:1.6,bottom:1.6,left:1.6,right:1.6},lineColor:LN,lineWidth:.3,textColor:INK,valign:'middle',minCellHeight:7},
+        styles:{font:'helvetica',fontSize:9.5,cellPadding:{top:1.6,bottom:1.6,left:1.6,right:1.6},lineColor:LN,lineWidth:.3,textColor:INK,valign:'middle',minCellHeight:7},
         headStyles:{fillColor:[228,237,249],textColor:INK,fontSize:7.5,halign:'center',fontStyle:'bold'},
         columnStyles:{0:{cellWidth:CW-60,halign:'left'},1:{cellWidth:12},2:{cellWidth:12},3:{cellWidth:12},4:{cellWidth:12},5:{cellWidth:12}},
         didParseCell:d=>{if(d.section==='head'&&d.column.index===0)d.cell.styles.halign='left'},
@@ -80,12 +80,12 @@ function buildInformePdf(a,detail){
       const fr=ev?'Logra '+c.L+' de '+ev+' indicadores evaluados'+(c.ML?', '+c.ML+' medianamente logrados':'')+(c.EP?' y '+c.EP+' en proceso':'')+'.':'Sin indicadores evaluados.';
       para(fr,9);para('OA con evaluación: '+oaEv(a,si)+' de '+OAC[si].length,8.5,MU);
     }
-    if(a.obs[si]){const ls=doc.splitTextToSize(pdfTxt('Observación: '+a.obs[si]),CW-6);const h=ls.length*4.2+3;ensure(h+2);doc.setFillColor(255,248,230);doc.rect(M,y,CW,h,'F');doc.setFillColor(224,168,0);doc.rect(M,y,1.2,h,'F');doc.setFont('helvetica','normal');doc.setFontSize(10);setC(INK);ls.forEach((l,i)=>doc.text(l,M+4,y+3.6+i*4.2));y+=h+3}
+    if(a.obs[si]){const ls=doc.splitTextToSize(pdfTxt('Observación: '+a.obs[si]),CW-6);const h=ls.length*4.2+3;ensure(h+2);doc.setFillColor(255,248,230);doc.rect(M,y,CW,h,'F');doc.setFillColor(224,168,0);doc.rect(M,y,1.2,h,'F');doc.setFont('helvetica','normal');doc.setFontSize(9.5);setC(INK);ls.forEach((l,i)=>doc.text(l,M+4,y+3.6+i*4.2));y+=h+3}
     y+=3});
   /* ---- Página 3 ---- */
   doc.addPage();y=M;
   heading('Recomendaciones para continuar en casa');chips(RECO.filter((t,i)=>eff(a,'r',i,au)),BR);
-  heading('Observación individual de la educadora');para(a.obsG||'Sin observación.',10,a.obsG?INK:MU);
+  heading('Observación individual de la educadora');para(a.obsG||'Sin observación.',9.5,a.obsG?INK:MU);
   heading('Mensaje de cierre');para('Ha sido una alegría acompañar su crecimiento y aprendizaje durante este año. Valoramos sus avances, descubrimientos y experiencias, reconociendo que cada niño y niña construye sus aprendizajes a su propio ritmo. Agradecemos a la familia la confianza y colaboración.');
   y+=22;ensure(14);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(M+4,y,M+CW/2-8,y);doc.line(M+CW/2+8,y,M+CW-4,y);
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);setC(MU);doc.text('Firma educadora',M+(CW/2-12)/2+4,y+4.5,{align:'center'});doc.text(pdfTxt('Firma apoderado/a'),M+CW/2+8+(CW/2-12)/2,y+4.5,{align:'center'});y+=14;
