@@ -10,7 +10,7 @@ function buildInformePdf(a,detail){
   let y=M;
   const ensure=h=>{if(y+h>BOT){doc.addPage();y=M}};
   const setC=(c)=>doc.setTextColor(c[0],c[1],c[2]);
-  function heading(t){ensure(14);doc.setFillColor(...BR);doc.roundedRect(M,y,CW,7,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(255,255,255);doc.text(pdfTxt(t),M+3,y+4.8);y+=10;setC(INK)}
+  function heading(t){ensure(18);if(y>M+1)y+=5;doc.setFillColor(...BR);doc.roundedRect(M,y,CW,7,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(255,255,255);doc.text(pdfTxt(t),M+3,y+4.8);y+=9;setC(INK)}
   function para(t,sz,col,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(sz||10);setC(col||INK);const ls=doc.splitTextToSize(pdfTxt(t),CW);const lh=(sz||10)*0.42;ensure(ls.length*lh+2);ls.forEach(l=>{doc.text(l,M,y+lh*0.8);y+=lh});y+=2}
   function chips(arr,col,empty){doc.setFont('helvetica','normal');doc.setFontSize(8.5);
     if(!arr.length){para(empty||'Sin marcas.',9,MU);return}
@@ -87,7 +87,7 @@ function buildInformePdf(a,detail){
   heading('Recomendaciones para continuar en casa');chips(RECO.filter((t,i)=>eff(a,'r',i,au)),BR);
   heading('Observación individual de la educadora');para(a.obsG||'Sin observación.',10,a.obsG?INK:MU);
   heading('Mensaje de cierre');para('Ha sido una alegría acompañar su crecimiento y aprendizaje durante este año. Valoramos sus avances, descubrimientos y experiencias, reconociendo que cada niño y niña construye sus aprendizajes a su propio ritmo. Agradecemos a la familia la confianza y colaboración.');
-  y+=22;ensure(14);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(M+4,y,M+CW/2-8,y);doc.line(M+CW/2+8,y,M+CW-4,y);
+  y+=40;ensure(14);doc.setDrawColor(...INK);doc.setLineWidth(.3);doc.line(M+4,y,M+CW/2-8,y);doc.line(M+CW/2+8,y,M+CW-4,y);
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);setC(MU);doc.text('Firma educadora',M+(CW/2-12)/2+4,y+4.5,{align:'center'});doc.text(pdfTxt('Firma apoderado/a'),M+CW/2+8+(CW/2-12)/2,y+4.5,{align:'center'});y+=14;
   para('Instrumento pedagógico, formativo e informativo. No constituye una calificación ni un diagnóstico.',7.5,MU);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8.5);setC(MU);doc.text(pdfTxt(a.name+' · '+a.lvl+' · Página '+i+' de '+n),PW/2,PH-8,{align:'center'})}
