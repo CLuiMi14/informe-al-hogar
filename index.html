@@ -209,7 +209,7 @@ header.top,#bk,nav,.pgbrk,.toast,.lock,#main>.card:first-child{display:none!impo
 .ire{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto auto;gap:8px;align-items:start;margin:6px 0}.ire textarea{min-height:0;padding:8px}.irb{display:flex;gap:4px}.irb .b2{padding:6px 9px}.b2:disabled{opacity:.4}
 .ref{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
 .sugt{font-size:.68rem;color:var(--new);font-weight:700;margin-left:auto}
-@container app (max-width:820px){.ire{grid-template-columns:1fr}.oal{flex-direction:row;align-items:center;gap:6px;width:auto}.oain{width:120px}.sheet{padding:20px 16px}.addf{grid-template-columns:1fr}.nl{grid-template-columns:1fr}.dt{grid-template-columns:auto 1fr}.top select{max-width:100%}}
+@container app (max-width:820px){.ire{grid-template-columns:1fr}.oal{flex-direction:row;align-items:center;gap:6px;width:auto}.oain{width:120px}.sheet{padding:20px 16px}.addf{grid-template-columns:1fr}.nl{grid-template-columns:1fr}.dt{grid-template-columns:auto 1fr auto 1fr;font-size:.8rem}.top select{max-width:100%}}
 
 </style>
 </head>
@@ -740,6 +740,25 @@ function openAccion(act,id){
     if(!st.list.some(x=>x.id===st.cur))st.cur=st.list[0]?st.list[0].id:0;
     o.remove();render()};}
   draw()}
+/* ===== Encabezado del informe (insignias y textos editables) ===== */
+function firmaH(c,n){return `<span style="font-size:${(11*4/3).toFixed(1)}px">FIRMA</span> <span style="font-size:${16}px">${esc(c)}</span>${n?`<div style="font-size:${(13*4/3).toFixed(1)}px;font-weight:400">${esc(n)}</div>`:''}`}
+function hdrHTML(){const f=(id,l,v,fl)=>`<div style="${fl||''}"><label class="f" for="${id}" style="margin-top:6px">${l}</label><input id="${id}" type="text" value="${esc(v)}" style="width:100%"></div>`;
+  const im=(k,l)=>`<div><div class="f" style="margin-top:6px">${l}</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${HDR['img'+k]?`<img alt="" src="${HDR['img'+k].d}" style="height:44px">`:'<span style="color:var(--muted);font-size:.84rem">Sin insignia</span>'}<label class="b2" for="hi${k}" style="cursor:pointer;display:inline-block">Subir imagen</label><input type="file" id="hi${k}" accept="image/png,image/jpeg" style="position:absolute;left:-9999px">${HDR['img'+k]?`<button class="b2" data-hq="${k}">Quitar</button>`:''}</div></div>`;
+  const op=!!st.hdrOpen;
+  const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:${op?'10px 10px 0 0':'10px'};padding:10px 14px;margin-top:22px;background:var(--brand-soft);font-weight:700;color:var(--brand)"><span>${op?'▾':'▸'} Datos del informe (liceo, SLEP, insignias, firmas)</span><button class="b2" id="hdrt">${op?'Ocultar':'Mostrar'}</button></div>`;
+  if(!op)return head;
+  return head+`<div style="border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:6px 14px 14px"><div style="display:flex;gap:10px;flex-wrap:wrap">${f('hs','Texto tras «SLEP»',HDR.slep,'flex:1 1 180px')}${f('hl','Nombre del liceo',HDR.liceo,'flex:2 1 260px')}</div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><label class="f" for="hd" style="margin:0;flex:0 0 64px">Dirección</label><input id="hd" type="text" value="${esc(HDR.dir)}" style="flex:1"></div>
+  <div style="display:flex;gap:24px;flex-wrap:wrap">${im('L','Insignia del liceo (izquierda)')}${im('R','Insignia del SLEP (derecha)')}</div>
+  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:4px;font-weight:700;font-size:.9rem;color:var(--brand)">Firmas del informe</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">${f('he','Nombre de la educadora o profesora',HDR.educ,'flex:1 1 200px')}${f('hc','Cargo de la 2.ª firma (texto libre)',HDR.cargo2,'flex:.7 1 150px')}${f('hf','Nombre de quien firma ahí',HDR.firma2,'flex:1 1 200px')}</div></div>`}
+function bindHdr(m){const t=m.querySelector('#hdrt');if(t)t.onclick=()=>{st.hdrOpen=!st.hdrOpen;render()};
+  [['hs','slep'],['hl','liceo'],['hd','dir'],['he','educ'],['hc','cargo2'],['hf','firma2']].forEach(([i,k])=>{const e=m.querySelector('#'+i);if(e)e.oninput=()=>{HDR[k]=e.value;persist()}});
+  ['L','R'].forEach(k=>{const e=m.querySelector('#hi'+k);if(e)e.onchange=()=>{const f=e.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+    im.onload=()=>{const r=Math.min(1,500/Math.max(im.width,im.height)),w=Math.round(im.width*r),h=Math.round(im.height*r),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+      HDR['img'+k]={d:c.toDataURL('image/png'),w:w,h:h};URL.revokeObjectURL(u);render();toast('Insignia guardada.')};
+    im.onerror=()=>toast('No pude leer esa imagen.');im.src=u};
+    const q=m.querySelector('[data-hq="'+k+'"]');if(q)q.onclick=()=>{HDR['img'+k]=null;render()}})}
 function toast(t){st.toast=t;const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
 
 function fillSel(){const s=$('#stu');s.innerHTML=st.list.map(a=>`<option value="${a.id}" ${a.id===st.cur?'selected':''}>${esc(a.name)} (${a.lvl})</option>`).join('')||'<option>Sin alumnos</option>';
@@ -806,7 +825,8 @@ function vAluList(){
   <div><label class="f" for="nr" style="margin-top:6px">RUT</label><input id="nr" type="text" placeholder="12.345.678-5" inputmode="text" autocomplete="off"></div>
   <div><label class="f" for="nl" style="margin-top:6px">Nivel</label><select id="nl" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit"><option>NT2</option><option>NT1</option></select></div>
   <button class="btn" id="add">Agregar</button></div>
-  <p class="warnbox" style="display:none" id="w1">NT1 aún no tiene indicadores: cárgalos en Mantenedores, subpestaña Indicadores, para poder evaluar.</p>`}
+  <p class="warnbox" style="display:none" id="w1">NT1 aún no tiene indicadores: cárgalos en Mantenedores, subpestaña Indicadores, para poder evaluar.</p>
+  ${hdrHTML()}`}
 function vMant(){
   const t=`<div class="card"><div class="seg" role="group" aria-label="Mantenedor" style="background:var(--brand-soft);margin-bottom:12px"><button id="sub-alu" aria-pressed="${st.sub==='alu'}" style="color:var(--brand)">Alumnos</button><button id="sub-ind" aria-pressed="${st.sub==='ind'}" style="color:var(--brand)">Indicadores</button></div>`;
   return t+(st.sub==='alu'?vAluList():vIndEd())+'</div>'}
@@ -860,8 +880,10 @@ function vInf(){
     const amb=(si===0||IND[si-1].amb!==s.amb)?`<div class="amb">Ámbito: ${esc(s.amb)}</div>`:'';
     return `${amb}<h2>${si+1}. ${esc(s.name)}</h2><table class="rt"><thead><tr><th>Indicador</th>${SC.map(([k])=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${a.obs[si]?`<div class="obsbox"><b>Observación:</b> ${esc(a.obs[si])}</div>`:''}`}).join('');
   const sel=(arr,g,cl)=>arr.map((t,i)=>eff(a,g,i,au)?`<span class="chip ${cl}">${esc(t)}</span>`:'').join('')||'<span style="color:#5A6580">Sin marcas.</span>';
-  const p1=`<div class="sheet"><div class="sub">Informe pedagógico de aprendizajes para el hogar · ${a.lvl} · 2026</div><h1>${esc(a.name)}</h1>
-   <div class="dt" style="margin-top:12px"><b>RUT</b><span>${esc(a.rut||'')}</span><b>Nivel</b><span>${a.lvl}</span><b>Establecimiento</b><span>Liceo Técnico Profesional Mannheim</span><b>Educadora</b><span>Nelly Flores</span><b>Período</b><span>Marzo–diciembre 2026</span></div>
+  const px=pt=>(pt*4/3).toFixed(1)+'px';
+  const p1=`<div class="sheet"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px">${HDR.imgL?`<img alt="Insignia del liceo" src="${HDR.imgL.d}" style="height:${px(64)}">`:`<span style="width:${px(64)}"></span>`}<div style="text-align:center;flex:1;line-height:1.25"><div style="font-size:${px(16)};font-weight:700">Servicio Local de Educación Pública (SLEP) ${esc(HDR.slep)}</div><div style="font-size:${px(13)};font-weight:700;margin-top:4px">${esc(HDR.liceo).toUpperCase()}</div><div style="font-size:${px(10)};color:#444">${esc(HDR.dir)}</div></div>${HDR.imgR?`<img alt="Insignia del SLEP" src="${HDR.imgR.d}" style="height:${px(52)}">`:`<span style="width:${px(52)}"></span>`}</div><hr style="border:0;border-top:1.5px solid #1F4E8C;margin:12px 0 14px">
+   <div class="sub" style="font-size:${px(12)}">Informe pedagógico de aprendizajes para el hogar · ${a.lvl} · 2026</div>
+   <div class="dt" style="margin-top:12px;font-size:${px(9)}"><span style="grid-column:1/5;text-align:center;font-size:${px(12)};font-weight:700;color:#1F4E8C">${esc(a.name)}</span><b>RUT</b><span>${esc(a.rut||'')}</span><b>Nivel</b><span>${a.lvl}</span><b>Educadora</b><span>${esc(HDR.educ)}</span><b>Período</b><span>Marzo–diciembre 2026</span></div>
    ${miss?`<div class="warnbox">Faltan ${miss} indicadores por evaluar. En el informe final aparecerán sin marca.</div>`:''}
    <h2>Mensaje a la familia</h2><p>Este informe resume los aprendizajes y avances observados durante el año en experiencias de juego, exploración, conversación, creación y vida cotidiana. No es una nota ni una comparación con otros niños y niñas.</p>
    <h2>Resultado general por núcleo</h2>${res}<div style="margin-top:8px;font-size:.82rem;color:#5A6580">OA con evaluación: <b>${IND.reduce((n,s,si)=>n+oaEv(a,si),0)} de ${OAC.reduce((n,s)=>n+s.length,0)}</b> (todos los OA del nivel están incluidos en el informe cuando se evalúan sus indicadores).</div>
@@ -876,7 +898,7 @@ function vInf(){
   const p3=`<div class="sheet"><h2>Recomendaciones para continuar en casa</h2><div>${sel(RECO,'r','')}</div>
    <h2>Observación individual de la educadora</h2><p>${a.obsG?esc(a.obsG):'<span style="color:#5A6580">Sin observación.</span>'}</p>
    <h2>Mensaje de cierre</h2><p>Ha sido una alegría acompañar su crecimiento y aprendizaje durante este año. Valoramos sus avances, descubrimientos y experiencias, reconociendo que cada niño y niña construye sus aprendizajes a su propio ritmo. Agradecemos a la familia la confianza y colaboración.</p>
-   <div class="sg"><div>Firma educadora</div><div>Firma apoderado/a</div></div>
+   <div class="sg"><div>${firmaH('Educadora',HDR.educ)}</div><div>${firmaH(HDR.cargo2||'Director',HDR.firma2)}</div></div>
    <p style="font-size:.72rem;color:#5A6580;margin-top:26px">Instrumento pedagógico, formativo e informativo. No constituye una calificación ni un diagnóstico.</p></div>`;
   return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px"><div><b>Vista previa del informe de ${esc(a.name)}</b><div style="color:var(--muted);font-size:.9rem">Se arma sola con lo evaluado. Páginas: 1 resumen general, 2 ${st.detail?'indicadores':'resumen por núcleo'}, 3 cierre.</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.9rem"><input type="checkbox" id="dt" ${st.detail?'checked':''}> Incluir el detalle de cada indicador</label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pdf">Descargar PDF</button><button class="b2" id="masivo">Generación masiva</button><button class="b2" id="imp">Imprimir</button></div></div>
   <div class="pgbrk">Página 1</div>${p1}<div class="pgbrk">Página 2</div>${p2}<div class="pgbrk">Página 3</div>${p3}`}
@@ -896,7 +918,7 @@ function bind(m){
     if(act==='del'||act==='nv'||act==='rea'){openAccion(act,id);return}
     if(act==='edit'){openEdit(id);return}
     st.del=null;st.cur=id;st.scr=0;st.view=act;render();window.scrollTo({top:0})});
-  const hb=$('#hist');if(hb)hb.onclick=openHist;
+  const hb=$('#hist');if(hb)hb.onclick=openHist;bindHdr(m);
   const add=$('#add');if(add){const nl=$('#nl');nl.onchange=()=>$('#w1').style.display=nl.value==='NT1'?'block':'none';
     add.onclick=()=>{const v=$('#nn').value.trim().replace(/\s+/g,' ');if(!v){toast('Escribe el nombre completo del alumno o alumna.');return}
       const ru=cleanRut($('#nr').value);if(!ru){toast('El RUT no es válido ('+rutHint($('#nr').value)+'). Escríbelo como 12.345.678-5.');return}
@@ -936,10 +958,12 @@ function setVm(m){const a=$('#app');a.className='app'+(m==='pc'?' pc':m==='cel'?
   [['auto','#vm-auto'],['pc','#vm-pc'],['cel','#vm-cel']].forEach(([k,i])=>$(i).setAttribute('aria-pressed',k===m))}
 [['auto','#vm-auto'],['pc','#vm-pc'],['cel','#vm-cel']].forEach(([k,i])=>$(i).onclick=()=>setVm(k));
 /* ===== Guardado local, respaldo y PIN ===== */
+const HDR0={slep:'Marga Marga',liceo:'Liceo Técnico Profesional Mannheim',dir:'Los Lunes N°0171, Sector Canal Chacao, Quilpué',imgL:null,imgR:null,educ:'Nelly Flores Moreno',cargo2:'Director',firma2:''};
+let HDR=Object.assign({},HDR0);
 const SK='informe_hogar_v1',PK='informe_hogar_pin',BK='informe_hogar_lastbk';
-function snap(){return {v:1,uid,iid,list:st.list,cur:st.cur,hist:st.hist||[],noVig:st.noVig||[],LV:{NT1:LV.NT1,NT2:LV.NT2}}}
+function snap(){return {v:1,uid,iid,list:st.list,cur:st.cur,hist:st.hist||[],hdr:HDR,noVig:st.noVig||[],LV:{NT1:LV.NT1,NT2:LV.NT2}}}
 function applySnap(d){if(!d||d.v!==1||!Array.isArray(d.list)||!d.LV||!d.LV.NT1||!d.LV.NT2)return false;
-  LV.NT1=d.LV.NT1;LV.NT2=d.LV.NT2;iid=d.iid||iid;uid=d.uid||uid;st.list=d.list;st.cur=d.cur;st.hist=Array.isArray(d.hist)?d.hist:[];st.noVig=Array.isArray(d.noVig)?d.noVig:[];
+  LV.NT1=d.LV.NT1;LV.NT2=d.LV.NT2;iid=d.iid||iid;uid=d.uid||uid;st.list=d.list;st.cur=d.cur;st.hist=Array.isArray(d.hist)?d.hist:[];if(d.hdr&&typeof d.hdr==='object')HDR=Object.assign({},HDR0,d.hdr);st.noVig=Array.isArray(d.noVig)?d.noVig:[];
   if(!st.list.some(x=>x.id===st.cur))st.cur=st.list[0]?st.list[0].id:0;lv('NT2');return true}
 let lastSaved='';
 function persist(){try{const j=JSON.stringify(snap());if(j!==lastSaved){localStorage.setItem(SK,j);lastSaved=j}}catch(e){}}
